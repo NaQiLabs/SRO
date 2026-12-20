@@ -204,11 +204,21 @@
       opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
     }
     #toast.show { opacity: 1; }
+
+    #fatal-err {
+      position: fixed; inset: 12px; z-index: 9999;
+      background: rgba(30, 10, 15, 0.96); color: #fecaca;
+      border: 2px solid #ef4444; border-radius: 12px; padding: 14px;
+      font-family: monospace; direction: ltr; text-align: left;
+      display: none; overflow: auto; max-height: 70vh;
+    }
+
   </style>
   <meta name="theme-color" content="#0f172a" />
   <link rel="manifest" href="./manifest.json" />
 </head>
 <body>
+  <div id="fatal-err"></div>
   <div id="canvas-wrap"></div>
 
   <!-- Top-Left Portrait HUD -->
@@ -238,7 +248,7 @@
   <div class="minimap-wrap">
     <div class="mm-head">
       <span id="net-dot" class="dot"></span>
-      <span id="net-label">v81 • مروج</span>
+      <span id="net-label">v81.1 • مروج</span>
     </div>
     <canvas id="minimap" width="108" height="108"></canvas>
     <div class="mm-coords" id="mm-coords">X: 0  Z: 0 • 0 لاعب</div>
@@ -345,12 +355,43 @@
     <div id="skills-list" style="display:flex;flex-direction:column;gap:5px;"></div>
   </div>
 
-  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <div id="fatal-err"></div>
+  <script>
+    (function(){
+      function showFatal(msg){
+        var el = document.getElementById('fatal-err');
+        if (!el) return;
+        el.style.display = 'block';
+        el.textContent = 'Runtime Error: ' + msg;
+      }
+      window.addEventListener('error', function(e){
+        showFatal((e.message || 'Script error') + ' @ ' + (e.filename || '') + ':' + (e.lineno || ''));
+      });
+      window.addEventListener('unhandledrejection', function(e){
+        showFatal('Promise: ' + (e.reason && e.reason.message ? e.reason.message : String(e.reason)));
+      });
+      var cdns = [
+        'https://unpkg.com/three@0.160.0/build/three.min.js',
+        'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js',
+        'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js'
+      ];
+      function loadNext(i){
+        if (window.THREE) return;
+        if (i >= cdns.length){ showFatal('Failed to load Three.js from all CDNs'); return; }
+        var s = document.createElement('script');
+        s.src = cdns[i];
+        s.onload = function(){ window.dispatchEvent(new Event('three-ready')); };
+        s.onerror = function(){ loadNext(i + 1); };
+        document.head.appendChild(s);
+      }
+      loadNext(0);
+    })();
+  </script>
   <script>
     (function () {
       'use strict';
 
-      const STORAGE_KEY = 'MMORPG_CITY_V81_CFG';
+      const STORAGE_KEY = 'MMORPG_CITY_V81_1_CFG';
       const saved = (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) { return {}; } })();
       const $ = (id) => document.getElementById(id);
 
@@ -412,7 +453,14 @@
       scene.fog = new THREE.FogExp2(0x9bd6f0, 0.0085);
 
       const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 300);
-      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'default' });
+      } catch (e) {
+        const el = document.getElementById('fatal-err');
+        if (el) { el.style.display = 'block'; el.textContent = 'WebGL unavailable: ' + e.message; }
+        return;
+      }
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.shadowMap.enabled = true;
@@ -753,7 +801,7 @@
             for (const [id, e] of state.remotes.entries()) {
               if (Date.now() - e.lastSeen > 12000) { scene.remove(e.mesh); state.remotes.delete(id); }
             }
-            $('net-label').textContent = `v81 • متصل (${state.remotes.size + 1})`;
+            $('net-label').textContent = `v81.1 • متصل (${state.remotes.size + 1})`;
           }
         } catch (e) {
           $('net-dot').classList.remove('ok');
@@ -1060,7 +1108,14 @@
       });
 
       if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(()=>{});
-      requestAnimationFrame(animate);
+      if (!window.THREE) {
+        window.addEventListener('three-ready', function once(){
+          window.removeEventListener('three-ready', once);
+          location.reload();
+        });
+      } else {
+        requestAnimationFrame(animate);
+      }
     })();
   </script>
 </body>
