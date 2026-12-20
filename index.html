@@ -3,20 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>عالم MMORPG والمدينة 3D v81 — Silk Road Edition</title>
+  <title>عالم MMORPG والمدينة 3D v83 — Silk Road & Sandbox</title>
   <style>
     :root {
       --bg: #0f172a;
-      --panel: rgba(15, 21, 30, 0.86);
+      --panel: rgba(15, 21, 30, 0.88);
       --gold: #eab308;
-      --gold-dim: rgba(234, 179, 8, 0.45);
-      --border: rgba(234, 179, 8, 0.32);
+      --gold-dim: rgba(234, 179, 8, 0.48);
       --text: #f8fafc;
       --muted: #cbd5e1;
-      --hp: #ef4444;
-      --mp: #3b82f6;
-      --sp: #22c55e;
-      --accent: #38bdf8;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     html, body {
@@ -27,7 +22,7 @@
     #canvas-wrap { position: fixed; inset: 0; }
     canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
-    /* Top-Left MMORPG Character Portrait & Bars */
+    /* Top-Left HUD */
     .char-hud {
       position: fixed;
       top: max(10px, env(safe-area-inset-top));
@@ -41,11 +36,11 @@
       z-index: 15;
     }
     .portrait {
-      width: 48px; height: 48px; border-radius: 50%;
+      width: 46px; height: 46px; border-radius: 50%;
       background: radial-gradient(circle at 35% 30%, #fbbf24, #b45309 55%, #1e293b);
       border: 2px solid var(--gold);
       display: flex; align-items: center; justify-content: center;
-      font-size: 22px; box-shadow: inset 0 0 8px rgba(0,0,0,0.5);
+      font-size: 22px;
     }
     .char-info { display: flex; flex-direction: column; gap: 3px; min-width: 140px; }
     .char-name-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; }
@@ -64,98 +59,75 @@
     .bar-fill.mp { background: linear-gradient(90deg, #2563eb, #60a5fa); width: 100%; }
     .bar-txt {
       position: absolute; inset: 0; font-size: 7px; font-weight: 700;
-      display: flex; align-items: center; justify-content: center;
-      text-shadow: 0 1px 2px #000;
+      display: flex; align-items: center; justify-content: center; text-shadow: 0 1px 2px #000;
     }
 
-    /* Quick menu bar under portrait */
     .quick-menu {
       position: fixed;
-      top: calc(max(10px, env(safe-area-inset-top)) + 64px);
+      top: calc(max(10px, env(safe-area-inset-top)) + 62px);
       left: max(10px, env(safe-area-inset-left));
       display: flex; flex-wrap: wrap; gap: 5px; z-index: 15;
     }
     .qbtn {
-      background: rgba(15, 23, 36, 0.85); color: var(--text);
+      background: rgba(15, 23, 36, 0.86); color: var(--text);
       border: 1px solid var(--gold-dim); border-radius: 8px;
       padding: 5px 8px; font-size: 11px; font-weight: 600; cursor: pointer;
-      backdrop-filter: blur(6px);
     }
     .qbtn:hover, .qbtn.active { background: #b45309; color: #fff; border-color: var(--gold); }
 
-    /* Top-Right Minimap & Coordinates */
+    /* Top-Right Minimap */
     .minimap-wrap {
       position: fixed;
       top: max(10px, env(safe-area-inset-top));
       right: max(10px, env(safe-area-inset-right));
       background: var(--panel);
       border: 1.5px solid var(--gold-dim);
-      border-radius: 14px;
-      padding: 6px 8px;
+      border-radius: 14px; padding: 6px 8px;
       display: flex; flex-direction: column; align-items: center; gap: 4px;
-      z-index: 15; box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+      z-index: 15;
     }
     .mm-head { font-size: 11px; font-weight: 700; color: #fde047; display: flex; align-items: center; gap: 5px; }
     .dot { width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; }
     .dot.ok { background: #22c55e; }
-    #minimap {
-      width: 108px; height: 108px; border-radius: 50%;
-      border: 2px solid var(--gold); background: #1e293b;
-    }
+    #minimap { width: 104px; height: 104px; border-radius: 50%; border: 2px solid var(--gold); background: #1e293b; }
     .mm-coords { font-size: 10px; color: var(--muted); font-family: monospace; direction: ltr; }
 
-    /* Bottom-Center Silk Road Hotbar */
+    /* Bottom-Center Hotbar */
     .hotbar {
       position: fixed;
       bottom: max(12px, env(safe-area-inset-bottom));
       left: 50%; transform: translateX(-50%);
       display: flex; gap: 6px; padding: 6px 10px;
       background: linear-gradient(180deg, rgba(20,26,36,0.92), rgba(10,14,20,0.92));
-      border: 1.5px solid var(--gold-dim);
-      border-radius: 14px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.55);
-      z-index: 15;
+      border: 1.5px solid var(--gold-dim); border-radius: 14px; z-index: 15;
     }
     .slot {
       width: 48px; height: 48px; border-radius: 10px;
-      background: rgba(30, 41, 59, 0.9);
-      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      background: rgba(30, 41, 59, 0.9); border: 1.5px solid rgba(148, 163, 184, 0.35);
       color: var(--text); font-size: 18px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      cursor: pointer; position: relative;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer;
     }
     .slot span.lbl { font-size: 9px; margin-top: 1px; color: #e2e8f0; font-weight: 600; }
     .slot.active { border-color: var(--gold); background: rgba(180, 83, 9, 0.55); box-shadow: 0 0 10px rgba(234,179,8,0.45); }
 
-    /* Bottom-Left Joystick */
+    /* Joystick & Action Pad */
     #joy-zone {
-      position: fixed;
-      bottom: max(18px, env(safe-area-inset-bottom));
-      left: max(18px, env(safe-area-inset-left));
+      position: fixed; bottom: max(18px, env(safe-area-inset-bottom)); left: max(18px, env(safe-area-inset-left));
       width: 112px; height: 112px; border-radius: 50%;
-      background: rgba(15, 23, 36, 0.48);
-      border: 1.5px solid var(--gold-dim);
-      z-index: 14; touch-action: none;
+      background: rgba(15, 23, 36, 0.48); border: 1.5px solid var(--gold-dim); z-index: 14; touch-action: none;
     }
     #joy-knob {
-      position: absolute; top: 36px; left: 36px; width: 40px; height: 40px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #fef08a, #ca8a04);
-      border: 2px solid #fff; pointer-events: none;
+      position: absolute; top: 36px; left: 36px; width: 40px; height: 40px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fef08a, #ca8a04); border: 2px solid #fff; pointer-events: none;
     }
-
-    /* Bottom-Right Action Pad */
     .action-pad {
-      position: fixed;
-      bottom: max(18px, env(safe-area-inset-bottom));
-      right: max(18px, env(safe-area-inset-right));
+      position: fixed; bottom: max(18px, env(safe-area-inset-bottom)); right: max(18px, env(safe-area-inset-right));
       display: flex; flex-direction: column; gap: 7px; z-index: 14;
     }
     .pad-row { display: flex; gap: 7px; }
     .pad-btn {
       min-width: 58px; height: 42px; border-radius: 10px;
-      background: rgba(15, 23, 36, 0.85);
-      border: 1.5px solid var(--gold-dim);
+      background: rgba(15, 23, 36, 0.85); border: 1.5px solid var(--gold-dim);
       color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .pad-btn.attack { background: linear-gradient(180deg, #b91c1c, #7f1d1d); border-color: #fca5a5; }
@@ -164,55 +136,44 @@
     /* Modals */
     .modal {
       position: fixed; top: 108px; left: 50%; transform: translateX(-50%);
-      width: min(390px, calc(100vw - 20px));
-      max-height: calc(100dvh - 180px); overflow-y: auto;
+      width: min(390px, calc(100vw - 20px)); max-height: calc(100dvh - 180px); overflow-y: auto;
       background: rgba(15, 21, 30, 0.94); border: 1.5px solid var(--gold-dim);
       backdrop-filter: blur(12px); border-radius: 14px; padding: 12px;
       z-index: 30; display: none; flex-direction: column; gap: 8px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.65);
     }
     .modal.open { display: flex; }
     label { font-size: 11px; color: var(--muted); }
     input, select {
       width: 100%; padding: 7px 9px; border-radius: 8px;
-      border: 1px solid rgba(148,163,184,0.35); background: #0f172a; color: var(--text);
-      font-size: 12px;
+      border: 1px solid rgba(148,163,184,0.35); background: #0f172a; color: var(--text); font-size: 12px;
     }
     .row { display: flex; gap: 8px; }
     .btn {
       background: rgba(30, 41, 59, 0.92); color: var(--text);
-      border: 1px solid rgba(148,163,184,0.35); border-radius: 8px;
-      padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+      border: 1px solid rgba(148,163,184,0.35); border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
     .btn.primary { background: #b45309; border-color: var(--gold); color: #fff; }
     .item-row {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 6px 8px; border-radius: 8px; background: rgba(15,23,42,0.75);
-      border: 1px solid rgba(148,163,184,0.22); font-size: 12px;
+      padding: 6px 8px; border-radius: 8px; background: rgba(15,23,42,0.75); border: 1px solid rgba(148,163,184,0.22); font-size: 12px;
     }
     .pill-ok { color: #22c55e; font-weight: 700; }
     .pill-off { color: #94a3b8; }
     .small-note { font-size: 11px; color: var(--muted); line-height: 1.45; }
 
-    /* Toast status */
     #toast {
-      position: fixed; top: calc(max(10px, env(safe-area-inset-top)) + 100px);
-      left: 50%; transform: translateX(-50%);
-      background: rgba(15, 23, 36, 0.92); border: 1px solid var(--gold);
-      color: #fde047; padding: 6px 14px; border-radius: 999px;
-      font-size: 12px; font-weight: 700; z-index: 40;
-      opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+      position: fixed; top: calc(max(10px, env(safe-area-inset-top)) + 100px); left: 50%; transform: translateX(-50%);
+      background: rgba(15, 23, 36, 0.92); border: 1px solid var(--gold); color: #fde047;
+      padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      z-index: 40; opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
     }
     #toast.show { opacity: 1; }
-
     #fatal-err {
       position: fixed; inset: 12px; z-index: 9999;
       background: rgba(30, 10, 15, 0.96); color: #fecaca;
       border: 2px solid #ef4444; border-radius: 12px; padding: 14px;
-      font-family: monospace; direction: ltr; text-align: left;
-      display: none; overflow: auto; max-height: 70vh;
+      font-family: monospace; direction: ltr; text-align: left; display: none; overflow: auto; max-height: 70vh;
     }
-
   </style>
   <meta name="theme-color" content="#0f172a" />
   <link rel="manifest" href="./manifest.json" />
@@ -221,7 +182,7 @@
   <div id="fatal-err"></div>
   <div id="canvas-wrap"></div>
 
-  <!-- Top-Left Portrait HUD -->
+  <!-- Top-Left HUD -->
   <div class="char-hud">
     <div class="portrait" id="hud-portrait">🛡️</div>
     <div class="char-info">
@@ -234,7 +195,6 @@
     </div>
   </div>
 
-  <!-- Quick Menu Buttons -->
   <div class="quick-menu">
     <button class="qbtn" id="btn-toggle-net">الشبكة</button>
     <button class="qbtn" id="btn-account">الأصدقاء</button>
@@ -248,19 +208,18 @@
   <div class="minimap-wrap">
     <div class="mm-head">
       <span id="net-dot" class="dot"></span>
-      <span id="net-label">v81.1 • مروج</span>
+      <span id="net-label">v83 • مروج</span>
     </div>
-    <canvas id="minimap" width="108" height="108"></canvas>
-    <div class="mm-coords" id="mm-coords">X: 0  Z: 0 • 0 لاعب</div>
+    <canvas id="minimap" width="104" height="104"></canvas>
+    <div class="mm-coords" id="mm-coords">X: 0  Z: 0 • 1 لاعب</div>
   </div>
 
-  <!-- Toast -->
   <div id="toast"></div>
 
-  <!-- Bottom-Center Silk Road Hotbar -->
+  <!-- Bottom-Center Hotbar -->
   <div class="hotbar">
     <button class="slot active" data-slot="sword" id="slot-sword">⚔️<span class="lbl">سيف</span></button>
-    <button class="slot" data-slot="pickaxe" id="slot-pickaxe">⛏️<span class="lbl">تعدين</span></button>
+    <button class="slot" data-slot="pickaxe" id="slot-pickaxe">⛏️<span class="lbl">حفر</span></button>
     <button class="slot" data-slot="staff" id="slot-staff">🔮<span class="lbl">عصا</span></button>
     <button class="slot" data-slot="torch" id="slot-torch">🔥<span class="lbl">شعلة</span></button>
     <button class="slot" data-slot="block" id="slot-block">🧱<span class="lbl">بناء</span></button>
@@ -281,13 +240,10 @@
     </div>
   </div>
 
-  <!-- Network Modal -->
+  <!-- Modals -->
   <div class="modal" id="net-modal">
-    <strong style="color:#fde047;">إعدادات الشبكة (v81)</strong>
-    <div>
-      <label>رابط Google Apps Script (Web App)</label>
-      <input id="inp-gas-url" type="url" />
-    </div>
+    <strong style="color:#fde047;">إعدادات الشبكة (v83)</strong>
+    <div><label>رابط Google Apps Script (Web App)</label><input id="inp-gas-url" type="url" /></div>
     <div class="row">
       <div style="flex:1"><label>الغرفة</label><input id="inp-room" type="text" value="city1" /></div>
       <div style="flex:1"><label>اسم اللاعب</label><input id="inp-name" type="text" value="LittleHunter" /></div>
@@ -298,7 +254,6 @@
     </div>
   </div>
 
-  <!-- Accounts & Friends Modal -->
   <div class="modal" id="acc-modal">
     <div style="display:flex;justify-content:space-between;align-items:center;">
       <strong style="color:#fde047;">الحساب والأصدقاء</strong>
@@ -320,7 +275,6 @@
     <div id="friends-list" style="display:flex;flex-direction:column;gap:5px;"></div>
   </div>
 
-  <!-- Caravan Modal -->
   <div class="modal" id="caravan-modal">
     <div style="display:flex;justify-content:space-between;align-items:center;">
       <strong style="color:#fde047;">نظام القوافل (Silk Road)</strong>
@@ -346,7 +300,6 @@
     <div id="caravans-list" style="display:flex;flex-direction:column;gap:5px;"></div>
   </div>
 
-  <!-- Skills Modal -->
   <div class="modal" id="skills-modal">
     <div style="display:flex;justify-content:space-between;align-items:center;">
       <strong style="color:#fde047;">شجرة المهارات (SP)</strong>
@@ -355,765 +308,797 @@
     <div id="skills-list" style="display:flex;flex-direction:column;gap:5px;"></div>
   </div>
 
-  <div id="fatal-err"></div>
-  <script>
-    (function(){
-      function showFatal(msg){
-        var el = document.getElementById('fatal-err');
-        if (!el) return;
-        el.style.display = 'block';
-        el.textContent = 'Runtime Error: ' + msg;
-      }
-      window.addEventListener('error', function(e){
-        showFatal((e.message || 'Script error') + ' @ ' + (e.filename || '') + ':' + (e.lineno || ''));
-      });
-      window.addEventListener('unhandledrejection', function(e){
-        showFatal('Promise: ' + (e.reason && e.reason.message ? e.reason.message : String(e.reason)));
-      });
-      var cdns = [
-        'https://unpkg.com/three@0.160.0/build/three.min.js',
-        'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js',
-        'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js'
-      ];
-      function loadNext(i){
-        if (window.THREE) return;
-        if (i >= cdns.length){ showFatal('Failed to load Three.js from all CDNs'); return; }
-        var s = document.createElement('script');
-        s.src = cdns[i];
-        s.onload = function(){ window.dispatchEvent(new Event('three-ready')); };
-        s.onerror = function(){ loadNext(i + 1); };
-        document.head.appendChild(s);
-      }
-      loadNext(0);
-    })();
-  </script>
+  <!-- Reliable Three.js Loader (prevents race condition where THREE is undefined) -->
   <script>
     (function () {
       'use strict';
 
-      const STORAGE_KEY = 'MMORPG_CITY_V81_1_CFG';
-      const saved = (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) { return {}; } })();
-      const $ = (id) => document.getElementById(id);
-
-      function toast(msg) {
-        const el = $('toast');
-        el.textContent = msg;
-        el.classList.add('show');
-        clearTimeout(el._t);
-        el._t = setTimeout(() => el.classList.remove('show'), 2200);
-      }
-
-      const accState = {
-        username: saved.username || '',
-        displayName: saved.displayName || '',
-        friends: Array.isArray(saved.friends) ? saved.friends : []
-      };
-
-      const silkState = {
-        job: saved.job || 'trader',
-        level: Number(saved.level || 1),
-        sp: Number(saved.sp || 5),
-        exp: Number(saved.exp || 0),
-        skills: saved.skills || { warrior: 0, rogue: 0, wizard: 0, cleric: 0, mining: 0 },
-        activeCaravanId: saved.activeCaravanId || '',
-        mounted: false
-      };
-
-      const localPlayer = {
-        id: saved.id || ('p_' + Math.random().toString(36).slice(2, 10)),
-        name: saved.name || 'LittleHunter',
-        guild: 'WARRIORS',
-        x: 0, y: 0, z: 0, yaw: 0,
-        vx: 0, vy: 0, vz: 0,
-        mv: false, jp: false,
-        weapon: 'sword', torch: false, pet: true
-      };
-
-      const state = {
-        gasUrl: saved.gasUrl || 'https://script.google.com/macros/s/AKfycbyiqw4DnhpatnnAMSf1EI01gS-RNzwo3FwK7puSGBYC2Fl7nO5uLFeb2HijG1Osr2E/exec',
-        room: saved.room || 'city1',
-        biome: saved.biome || 'meadow', // meadow | desert
-        pendingDeltas: [],
-        deltas: new Map(), // key -> {gx, gy, gz, kind}
-        remotes: new Map()
-      };
-
-      $('inp-gas-url').value = state.gasUrl;
-      $('inp-room').value = state.room;
-      $('inp-name').value = localPlayer.name;
-      $('hud-name').textContent = localPlayer.name;
-      $('hud-lv').textContent = 'Lv ' + silkState.level;
-
-      // ---------- Three.js Scene & Lighting ----------
-      const container = $('canvas-wrap');
-      const scene = new THREE.Scene();
-      const skyMeadow = new THREE.Color(0x87ceeb);
-      const skyDesert = new THREE.Color(0xe6b88a);
-      scene.background = skyMeadow.clone();
-      scene.fog = new THREE.FogExp2(0x9bd6f0, 0.0085);
-
-      const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 300);
-      let renderer;
-      try {
-        renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'default' });
-      } catch (e) {
+      function showFatal(msg) {
         const el = document.getElementById('fatal-err');
-        if (el) { el.style.display = 'block'; el.textContent = 'WebGL unavailable: ' + e.message; }
-        return;
+        if (!el) return;
+        el.style.display = 'block';
+        el.textContent = 'Runtime Error: ' + msg;
       }
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      container.appendChild(renderer.domElement);
-
-      const hemiLight = new THREE.HemisphereLight(0xffffff, 0x445533, 0.9);
-      scene.add(hemiLight);
-
-      const sunLight = new THREE.DirectionalLight(0xfff4d6, 1.35);
-      sunLight.position.set(28, 46, 22);
-      sunLight.castShadow = true;
-      sunLight.shadow.mapSize.set(1024, 1024);
-      sunLight.shadow.camera.near = 10;
-      sunLight.shadow.camera.far = 120;
-      const d = 40;
-      sunLight.shadow.camera.left = -d; sunLight.shadow.camera.right = d;
-      sunLight.shadow.camera.top = d; sunLight.shadow.camera.bottom = -d;
-      scene.add(sunLight);
-
-      // Terrain height + Delta stand-on-top fix
-      function getTerrainHeight(x, z) {
-        const h = Math.sin(x * 0.045) * Math.cos(z * 0.045) * 1.4 + Math.sin((x + z) * 0.022) * 0.7;
-        return Math.max(0, Number(h.toFixed(2)));
-      }
-
-      function getSupportHeight(x, z) {
-        let base = getTerrainHeight(x, z);
-        const gx = Math.round(x), gz = Math.round(z);
-        state.deltas.forEach((b) => {
-          if (Math.abs(b.x - x) < 0.85 && Math.abs(b.z - z) < 0.85) {
-            base = Math.max(base, b.y + 1.4);
-          }
-        });
-        return base;
-      }
-
-      // Rich Vertex-Colored Terrain
-      const terrainGeo = new THREE.PlaneGeometry(180, 180, 64, 64);
-      terrainGeo.rotateX(-Math.PI / 2);
-      const terrainMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0.04 });
-      const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
-      terrainMesh.receiveShadow = true;
-      scene.add(terrainMesh);
-
-      function paintTerrain() {
-        const pos = terrainGeo.attributes.position;
-        const colors = new Float32Array(pos.count * 3);
-        const isDesert = state.biome === 'desert';
-        for (let i = 0; i < pos.count; i++) {
-          const vx = pos.getX(i), vz = pos.getZ(i);
-          const vy = getTerrainHeight(vx, vz);
-          pos.setY(i, vy);
-          const pathDist = Math.abs(vx - Math.sin(vz * 0.06) * 8);
-          const isPath = pathDist < 4.5;
-          if (isDesert) {
-            const c = isPath ? [0.85, 0.65, 0.35] : [0.76 + (vy * 0.04), 0.56 + (vy * 0.03), 0.30];
-            colors[i * 3] = c[0]; colors[i * 3 + 1] = c[1]; colors[i * 3 + 2] = c[2];
-          } else {
-            const c = isPath ? [0.72, 0.60, 0.34] : [0.24 + (vy * 0.05), 0.56 + (vy * 0.05), 0.22];
-            colors[i * 3] = c[0]; colors[i * 3 + 1] = c[1]; colors[i * 3 + 2] = c[2];
-          }
-        }
-        terrainGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-        terrainGeo.computeVertexNormals();
-        scene.background = isDesert ? skyDesert.clone() : skyMeadow.clone();
-        scene.fog.color = isDesert ? new THREE.Color(0xe6c39a) : new THREE.Color(0x9bd6f0);
-        $('btn-biome').textContent = 'البيئة: ' + (isDesert ? 'صحراء' : 'مروج');
-      }
-      paintTerrain();
-
-      // City Landmarks: Pavilion, Silk Road Gate, Oasis Lake, Trees
-      const envGroup = new THREE.Group();
-      scene.add(envGroup);
-
-      // Oasis Lake
-      const lake = new THREE.Mesh(
-        new THREE.CircleGeometry(10, 32),
-        new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.15, metalness: 0.35, transparent: true, opacity: 0.85 })
-      );
-      lake.rotation.x = -Math.PI / 2;
-      lake.position.set(16, getTerrainHeight(16, -12) + 0.18, -12);
-      envGroup.add(lake);
-
-      // Wooden Pavilion (from image_3beac3.jpg)
-      function buildPavilion(x, z) {
-        const g = new THREE.Group();
-        const wood = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.85 });
-        const roofMat = new THREE.MeshStandardMaterial({ color: 0xc27834, roughness: 0.75 });
-        [[-2.5,-2.5],[2.5,-2.5],[-2.5,2.5],[2.5,2.5]].forEach(([px, pz]) => {
-          const p = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.25, 4.2, 8), wood);
-          p.position.set(px, 2.1, pz); p.castShadow = true; g.add(p);
-        });
-        const roof = new THREE.Mesh(new THREE.ConeGeometry(4.8, 2.2, 4), roofMat);
-        roof.rotation.y = Math.PI / 4; roof.position.y = 5.1; roof.castShadow = true; g.add(roof);
-        g.position.set(x, getTerrainHeight(x, z), z);
-        envGroup.add(g);
-      }
-      buildPavilion(-13, -10);
-
-      // Silk Road City Gate (inspired by image_3bf202.jpg)
-      function buildSilkRoadGate(x, z) {
-        const g = new THREE.Group();
-        const pillarMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.65 });
-        const roofMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.5, metalness: 0.2 });
-        [-4.5, 4.5].forEach((px) => {
-          const p = new THREE.Mesh(new THREE.BoxGeometry(1.1, 7.5, 1.1), pillarMat);
-          p.position.set(px, 3.75, 0); p.castShadow = true; g.add(p);
-          const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.55, 12, 12), new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xb91c1c, emissiveIntensity: 0.8 }));
-          lantern.position.set(px > 0 ? px - 1.0 : px + 1.0, 5.2, 0.8); g.add(lantern);
-        });
-        const beam = new THREE.Mesh(new THREE.BoxGeometry(12, 1.1, 1.5), pillarMat);
-        beam.position.set(0, 7.4, 0); beam.castShadow = true; g.add(beam);
-        const topRoof = new THREE.Mesh(new THREE.BoxGeometry(14, 0.9, 3.4), roofMat);
-        topRoof.position.set(0, 8.4, 0); topRoof.castShadow = true; g.add(topRoof);
-        g.position.set(x, getTerrainHeight(x, z), z);
-        envGroup.add(g);
-      }
-      buildSilkRoadGate(0, -28);
-
-      // Stylized Trees & Crystals
-      function buildTree(x, z) {
-        const g = new THREE.Group();
-        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.45, 3.0, 8), new THREE.MeshStandardMaterial({ color: 0x6b3e1f }));
-        trunk.position.y = 1.5; trunk.castShadow = true; g.add(trunk);
-        const leaves = new THREE.Mesh(new THREE.DodecahedronGeometry(2.0, 1), new THREE.MeshStandardMaterial({ color: 0x2e7d32, roughness: 0.8 }));
-        leaves.position.y = 4.0; leaves.castShadow = true; g.add(leaves);
-        g.position.set(x, getTerrainHeight(x, z), z);
-        envGroup.add(g);
-      }
-      [[-20,-16],[-24,4],[22,-20],[28,6],[-14,18],[18,16],[-8,-34],[10,-34]].forEach(([x,z]) => buildTree(x,z));
-
-      const crystals = [];
-      [[-5, -4, 0xe879f9], [9, 6, 0xfacc15], [-9, 10, 0x38bdf8]].forEach(([x,z,c]) => {
-        const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.65, 0), new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.45, roughness: 0.2 }));
-        m.position.set(x, getTerrainHeight(x, z) + 1.4, z);
-        envGroup.add(m);
-        crystals.push({ mesh: m, baseY: m.position.y });
+      window.addEventListener('error', (e) => {
+        showFatal((e.message || 'Script error') + ' @ ' + (e.filename || '') + ':' + (e.lineno || ''));
+      });
+      window.addEventListener('unhandledrejection', (e) => {
+        showFatal('Promise: ' + (e.reason && e.reason.message ? e.reason.message : String(e.reason)));
       });
 
-      // ---------- Nameplate Sprite Helper ----------
-      function createNameSprite(name, guild, color) {
-        const c = document.createElement('canvas');
-        c.width = 256; c.height = 68;
-        const ctx = c.getContext('2d');
-        ctx.clearRect(0, 0, c.width, c.height);
-        ctx.font = 'bold 18px sans-serif';
-        ctx.textAlign = 'center';
-        if (guild) {
-          ctx.fillStyle = '#38bdf8';
-          ctx.strokeStyle = '#000'; ctx.lineWidth = 4;
-          ctx.strokeText(`<${guild}>`, 128, 22);
-          ctx.fillText(`<${guild}>`, 128, 22);
-        }
-        ctx.font = 'bold 24px sans-serif';
-        ctx.fillStyle = color || '#fef08a';
-        ctx.strokeStyle = '#000'; ctx.lineWidth = 5;
-        ctx.strokeText(name, 128, 52);
-        ctx.fillText(name, 128, 52);
-        const tex = new THREE.CanvasTexture(c);
-        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
-        sp.scale.set(3.2, 0.85, 1);
-        sp.position.y = 3.25;
-        return sp;
-      }
-
-      // ---------- Detailed Character Mesh (Armor, Weapon, Aura, Horse Mount) ----------
-      function makeCharacterMesh(armorColor, name, guild, isLocal) {
-        const g = new THREE.Group();
-
-        // Mount (Horse) group
-        const horse = new THREE.Group();
-        const horseMat = new THREE.MeshStandardMaterial({ color: 0x8d5524, roughness: 0.85 });
-        const hBody = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.75, 1.9), horseMat);
-        hBody.position.y = 0.85; hBody.castShadow = true; horse.add(hBody);
-        const hNeck = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.8, 0.45), horseMat);
-        hNeck.position.set(0, 1.35, 0.85); hNeck.rotation.x = 0.35; horse.add(hNeck);
-        const hHead = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.65), horseMat);
-        hHead.position.set(0, 1.65, 1.15); horse.add(hHead);
-        [[-0.32,-0.65],[0.32,-0.65],[-0.32,0.65],[0.32,0.65]].forEach(([lx,lz]) => {
-          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.7, 0.22), horseMat);
-          leg.position.set(lx, 0.35, lz); horse.add(leg);
-        });
-        horse.visible = false;
-        g.add(horse);
-
-        // Rider / Body container
-        const rider = new THREE.Group();
-        const torsoMat = new THREE.MeshStandardMaterial({ color: armorColor, metalness: 0.35, roughness: 0.45 });
-        const beltMat = new THREE.MeshStandardMaterial({ color: 0xeab308, metalness: 0.5, roughness: 0.35 });
-        const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.7 });
-
-        const legL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.75, 0.32), torsoMat);
-        legL.position.set(-0.2, 0.375, 0); legL.castShadow = true; rider.add(legL);
-        const legR = legL.clone(); legR.position.x = 0.2; rider.add(legR);
-
-        const body = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.95, 0.48), torsoMat);
-        body.position.y = 1.22; body.castShadow = true; rider.add(body);
-        const belt = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.2, 0.52), beltMat);
-        belt.position.y = 0.85; rider.add(belt);
-
-        // Shoulders
-        const shL = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.28, 0.46), torsoMat);
-        shL.position.set(-0.56, 1.56, 0); rider.add(shL);
-        const shR = shL.clone(); shR.position.x = 0.56; rider.add(shR);
-
-        const head = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.56, 0.56), skinMat);
-        head.position.y = 2.02; head.castShadow = true; rider.add(head);
-        const hair = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.22, 0.6), new THREE.MeshStandardMaterial({ color: 0x451a03 }));
-        hair.position.y = 2.26; rider.add(hair);
-
-        // Glowing Weapon (Sword / Blade)
-        const weaponGroup = new THREE.Group();
-        const blade = new THREE.Mesh(
-          new THREE.BoxGeometry(0.12, 1.45, 0.08),
-          new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.7, metalness: 0.8, roughness: 0.2 })
-        );
-        blade.position.y = 0.72;
-        weaponGroup.add(blade);
-        weaponGroup.position.set(0.62, 1.15, 0.25);
-        weaponGroup.rotation.x = 0.5;
-        rider.add(weaponGroup);
-
-        // Torch light
-        const torchLight = new THREE.PointLight(0xff9933, 0, 14);
-        torchLight.position.set(-0.6, 1.8, 0.4);
-        rider.add(torchLight);
-
-        g.add(rider);
-
-        // Aura ring on ground
-        const aura = new THREE.Mesh(
-          new THREE.RingGeometry(0.75, 0.95, 24),
-          new THREE.MeshBasicMaterial({ color: isLocal ? 0x38bdf8 : 0xf59e0b, side: THREE.DoubleSide, transparent: true, opacity: 0.6 })
-        );
-        aura.rotation.x = -Math.PI / 2;
-        aura.position.y = 0.05;
-        g.add(aura);
-
-        const label = createNameSprite(name, guild, isLocal ? '#fde047' : '#ffffff');
-        g.add(label);
-
-        g.userData = { horse, rider, weaponGroup, blade, torchLight, label };
-        return g;
-      }
-
-      // Companion Pet Dog
-      function makePetMesh(ownerName) {
-        const g = new THREE.Group();
-        const fur = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.85 });
-        const body = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.45, 0.85), fur);
-        body.position.y = 0.45; body.castShadow = true; g.add(body);
-        const head = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.42, 0.42), fur);
-        head.position.set(0, 0.72, 0.42); g.add(head);
-        const glasses = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.12, 0.08), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
-        glasses.position.set(0, 0.74, 0.62); g.add(glasses);
-        [[-0.18,-0.28],[0.18,-0.28],[-0.18,0.28],[0.18,0.28]].forEach(([lx,lz]) => {
-          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.3, 0.14), fur);
-          leg.position.set(lx, 0.15, lz); g.add(leg);
-        });
-        const lbl = createNameSprite(ownerName + '_Pet', 'Gimme That', '#fde047');
-        lbl.position.y = 1.65; lbl.scale.set(2.4, 0.65, 1);
-        g.add(lbl);
-        return g;
-      }
-
-      const localMesh = makeCharacterMesh(0x0f766e, localPlayer.name, localPlayer.guild, true);
-      scene.add(localMesh);
-
-      const petMesh = makePetMesh(localPlayer.name);
-      scene.add(petMesh);
-
-      // Deltas / Blocks
-      const deltaMeshes = new Map();
-      function applyWorldDelta(d) {
-        if (!d || !d.key) return;
-        const parts = String(d.key).split(',').map(Number);
-        if (parts.length < 3 || parts.some(Number.isNaN)) return;
-        const [gx, gy, gz] = parts;
-        const old = deltaMeshes.get(d.key);
-        if (old) { scene.remove(old); deltaMeshes.delete(d.key); state.deltas.delete(d.key); }
-        if (d.type === 'mine') return;
-        const colorMap = { grass: 0x22c55e, stone: 0x64748b, ore: 0x38bdf8 };
-        const block = new THREE.Mesh(
-          new THREE.BoxGeometry(1.4, 1.4, 1.4),
-          new THREE.MeshStandardMaterial({ color: colorMap[d.kind] || 0x22c55e, roughness: 0.75 })
-        );
-        block.position.set(gx, gy + 0.7, gz);
-        block.castShadow = true; block.receiveShadow = true;
-        scene.add(block);
-        deltaMeshes.set(d.key, block);
-        state.deltas.set(d.key, { x: gx, y: gy, z: gz });
-      }
-
-      // ---------- Networking (GAS v79 Compatible) ----------
-      let moveInFlight = false;
-      function upsertRemotePlayer(p) {
-        if (!p || !p.id || p.id === localPlayer.id) return;
-        let entry = state.remotes.get(p.id);
-        if (!entry) {
-          const mesh = makeCharacterMesh(0xb45309, p.name || 'Player', 'WARRIORS', false);
-          mesh.position.set(p.x || 0, p.y || 0, p.z || 0);
-          scene.add(mesh);
-          entry = { mesh, target: { x: p.x || 0, y: p.y || 0, z: p.z || 0, yaw: p.yaw || 0 }, lastSeen: Date.now() };
-          state.remotes.set(p.id, entry);
-        } else {
-          entry.target = { x: Number(p.x ?? entry.target.x), y: Number(p.y ?? entry.target.y), z: Number(p.z ?? entry.target.z), yaw: Number(p.yaw ?? entry.target.yaw) };
-          entry.lastSeen = Date.now();
-        }
-      }
-
-      async function sendHeartbeat() {
-        if (!state.gasUrl || moveInFlight) return;
-        moveInFlight = true;
-        try {
-          const res = await fetch(state.gasUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              action: 'move',
-              room: state.room,
-              returnRoom: true,
-              player: {
-                id: localPlayer.id, name: localPlayer.name, username: accState.username,
-                x: Number(localPlayer.x.toFixed(2)), y: Number(localPlayer.y.toFixed(2)), z: Number(localPlayer.z.toFixed(2)),
-                yaw: Number(localPlayer.yaw.toFixed(2)),
-                mv: localPlayer.mv, jp: localPlayer.jp,
-                weapon: localPlayer.weapon, torch: localPlayer.torch
-              }
-            })
-          });
-          const data = await res.json();
-          if (data && data.ok) {
-            $('net-dot').classList.add('ok');
-            const players = data.players || {};
-            const ids = Object.keys(players).filter((id) => id !== localPlayer.id);
-            ids.forEach((id) => upsertRemotePlayer(players[id]));
-            for (const [id, e] of state.remotes.entries()) {
-              if (Date.now() - e.lastSeen > 12000) { scene.remove(e.mesh); state.remotes.delete(id); }
-            }
-            $('net-label').textContent = `v81.1 • متصل (${state.remotes.size + 1})`;
-          }
-        } catch (e) {
-          $('net-dot').classList.remove('ok');
-        } finally {
-          moveInFlight = false;
-        }
-      }
-      setInterval(sendHeartbeat, 950);
-
-      // ---------- UI Actions & Hotbar ----------
-      function closeModals(exceptId) {
-        ['net-modal','acc-modal','caravan-modal','skills-modal'].forEach((id) => { if (id !== exceptId) $(id).classList.remove('open'); });
-      }
-      $('btn-toggle-net').onclick = () => { closeModals('net-modal'); $('net-modal').classList.toggle('open'); };
-      $('btn-account').onclick = () => { closeModals('acc-modal'); $('acc-modal').classList.toggle('open'); if (accState.username) refreshFriends(); };
-      $('btn-caravan').onclick = () => { closeModals('caravan-modal'); $('caravan-modal').classList.toggle('open'); refreshCaravans(); };
-      $('btn-skills').onclick = () => { closeModals('skills-modal'); $('skills-modal').classList.toggle('open'); renderSkills(); };
-      $('btn-biome').onclick = () => { state.biome = state.biome === 'meadow' ? 'desert' : 'meadow'; paintTerrain(); persistCfg(); toast('تم تغيير البيئة'); };
-      $('btn-fullscreen').onclick = () => {
-        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(()=>{});
-        else document.exitFullscreen?.().catch(()=>{});
-      };
-
-      function persistCfg() {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          ...saved, id: localPlayer.id, name: localPlayer.name, gasUrl: state.gasUrl,
-          room: state.room, biome: state.biome, username: accState.username,
-          displayName: accState.displayName, friends: accState.friends,
-          job: silkState.job, level: silkState.level, sp: silkState.sp, exp: silkState.exp,
-          skills: silkState.skills, activeCaravanId: silkState.activeCaravanId
-        }));
-      }
-
-      document.querySelectorAll('.slot').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const s = btn.getAttribute('data-slot');
-          if (s === 'torch') {
-            localPlayer.torch = !localPlayer.torch;
-            localMesh.userData.torchLight.intensity = localPlayer.torch ? 2.4 : 0;
-            btn.classList.toggle('active', localPlayer.torch);
-            toast(localPlayer.torch ? 'تم تشغيل الشعلة' : 'تم إطفاء الشعلة');
-            return;
-          }
-          if (s === 'pet') {
-            localPlayer.pet = !localPlayer.pet;
-            petMesh.visible = localPlayer.pet;
-            btn.classList.toggle('active', localPlayer.pet);
-            return;
-          }
-          if (s === 'block') {
-            const gx = Math.round(localPlayer.x + Math.sin(localPlayer.yaw) * 2.5);
-            const gz = Math.round(localPlayer.z + Math.cos(localPlayer.yaw) * 2.5);
-            const gy = Math.round(getTerrainHeight(gx, gz));
-            applyWorldDelta({ key: `${gx},${gy},${gz}`, type: 'place', kind: 'grass' });
-            toast('تم بناء مكعب');
-            return;
-          }
-          localPlayer.weapon = s;
-          document.querySelectorAll('.slot').forEach((x) => { if (['sword','pickaxe','staff'].includes(x.getAttribute('data-slot'))) x.classList.remove('active'); });
-          btn.classList.add('active');
-          const bladeCol = s === 'pickaxe' ? 0xf59e0b : (s === 'staff' ? 0xc084fc : 0x38bdf8);
-          localMesh.userData.blade.material.color.setHex(bladeCol);
-          localMesh.userData.blade.material.emissive.setHex(bladeCol);
-          toast('تم اختيار: ' + s);
-        });
-      });
-
-      $('btn-mount').onclick = () => {
-        silkState.mounted = !silkState.mounted;
-        localMesh.userData.horse.visible = silkState.mounted;
-        localMesh.userData.rider.position.y = silkState.mounted ? 0.95 : 0;
-        toast(silkState.mounted ? 'ركبت الحصان (+55% سرعة)' : 'نزلت عن الحصان');
-      };
-
-      $('btn-action').onclick = () => {
-        const wg = localMesh.userData.weaponGroup;
-        wg.rotation.x = 1.65;
-        setTimeout(() => { wg.rotation.x = 0.5; }, 160);
-        if (localPlayer.weapon === 'pickaxe') {
-          silkState.exp += 15;
-          if (silkState.exp >= silkState.level * 100) {
-            silkState.exp = 0; silkState.level += 1; silkState.sp += 2;
-            $('hud-lv').textContent = 'Lv ' + silkState.level;
-            toast('ترقية مستوى! Lv ' + silkState.level);
-          }
-          persistCfg();
-        }
-      };
-
-      $('btn-save-net').onclick = () => {
-        state.gasUrl = $('inp-gas-url').value.trim();
-        state.room = ($('inp-room').value.trim() || 'city1').slice(0, 24);
-        localPlayer.name = ($('inp-name').value.trim() || 'LittleHunter').slice(0, 24);
-        $('hud-name').textContent = localPlayer.name;
-        persistCfg();
-        $('net-modal').classList.remove('open');
-        sendHeartbeat();
-        toast('تم الحفظ والاتصال');
-      };
-      $('btn-burst').onclick = sendHeartbeat;
-
-      // Skills
-      const SKILL_META = [
-        { id: 'warrior', name: 'المحارب (Warrior)' },
-        { id: 'rogue', name: 'المتسلل (Rogue)' },
-        { id: 'wizard', name: 'الساحر (Wizard)' },
-        { id: 'cleric', name: 'الدعم (Cleric)' },
-        { id: 'mining', name: 'التعدين (Mining)' }
+      const CDNS = [
+        'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js',
+        'https://unpkg.com/three@0.160.0/build/three.min.js',
+        'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js'
       ];
-      function renderSkills() {
-        $('sp-badge').textContent = `SP: ${silkState.sp} • Lv ${silkState.level}`;
-        $('skills-list').innerHTML = SKILL_META.map((s) => `
-          <div class="item-row">
-            <span>${s.name}</span>
-            <div style="display:flex;gap:6px;align-items:center;">
-              <strong>${silkState.skills[s.id] || 0}</strong>
-              <button class="btn" data-sk="${s.id}" ${silkState.sp<=0?'disabled':''}>+1</button>
-            </div>
-          </div>`).join('');
-        $('skills-list').querySelectorAll('button[data-sk]').forEach((b) => {
-          b.onclick = () => {
-            if (silkState.sp <= 0) return;
-            const id = b.getAttribute('data-sk');
-            silkState.sp -= 1; silkState.skills[id] = (silkState.skills[id] || 0) + 1;
-            persistCfg(); renderSkills();
-          };
-        });
+
+      function loadThree(idx, cb) {
+        if (window.THREE) return cb();
+        if (idx >= CDNS.length) return showFatal('تعذر تحميل مكتبة Three.js من جميع المصادر.');
+        const s = document.createElement('script');
+        s.src = CDNS[idx];
+        s.async = false;
+        s.onload = () => (window.THREE ? cb() : loadThree(idx + 1, cb));
+        s.onerror = () => loadThree(idx + 1, cb);
+        document.head.appendChild(s);
       }
 
-      // Accounts & Caravans (simplified hooks to existing Code_v79.gs)
-      async function apiPost(payload) {
-        if (!state.gasUrl) return { ok: false, error: 'GAS غير مضبوط' };
-        const r = await fetch(state.gasUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
-        return r.json();
-      }
-      async function refreshFriends() {
-        if (!state.gasUrl || !accState.username) return;
-        try {
-          const r = await fetch(`${state.gasUrl}?action=friends_status&username=${encodeURIComponent(accState.username)}`);
-          const d = await r.json();
-          if (d && d.ok) $('friends-list').innerHTML = (d.friends||[]).map((f)=>`<div class="item-row"><span>${f.username}</span><span class="${f.online?'pill-ok':'pill-off'}">${f.online?'متصل':'غير متصل'}</span></div>`).join('') || '<div class="small-note">لا يوجد أصدقاء</div>';
-        } catch(e){}
-      }
-      $('btn-login').onclick = async () => {
-        const d = await apiPost({ authAction: 'login', username: $('acc-user').value.trim(), password: $('acc-pass').value });
-        if (d.ok) { accState.username = d.username; $('acc-status').textContent = d.username; persistCfg(); refreshFriends(); toast('تم الدخول'); }
-      };
-      $('btn-register').onclick = async () => {
-        const d = await apiPost({ authAction: 'register', username: $('acc-user').value.trim(), password: $('acc-pass').value });
-        if (d.ok) { accState.username = d.username; $('acc-status').textContent = d.username; persistCfg(); toast('تم إنشاء الحساب'); }
-      };
-      $('btn-add-friend').onclick = async () => {
-        const d = await apiPost({ authAction: 'add_friend', username: accState.username, friend: $('inp-friend').value.trim() });
-        if (d.ok) { $('inp-friend').value = ''; refreshFriends(); }
-      };
-      $('btn-refresh-friends').onclick = refreshFriends;
+      loadThree(0, startGame);
 
-      async function refreshCaravans() {
-        try {
-          const d = await apiPost({ action: 'caravan_list', room: state.room });
-          if (d.ok) $('caravans-list').innerHTML = (d.caravans||[]).map((c)=>`<div class="item-row"><span>${c.owner} • ${c.from}→${c.to}</span><span class="pill-ok">${c.status}</span></div>`).join('') || '<div class="small-note">لا توجد قوافل</div>';
-        } catch(e){}
-      }
-      $('btn-caravan-start').onclick = async () => {
-        const d = await apiPost({ action: 'caravan_start', room: state.room, toRoom: $('sel-caravan-dest').value, owner: accState.username||localPlayer.name, job: $('sel-job').value, value: 120 });
-        if (d.ok && d.caravan) { silkState.activeCaravanId = d.caravan.id; persistCfg(); refreshCaravans(); toast('انطلقت القافلة'); }
-      };
-      $('btn-caravan-deliver').onclick = async () => {
-        if (!silkState.activeCaravanId) return toast('لا توجد قافلة نشطة');
-        const d = await apiPost({ action: 'caravan_deliver', room: state.room, caravanId: silkState.activeCaravanId });
-        if (d.ok) { silkState.activeCaravanId = ''; silkState.sp += 2; persistCfg(); refreshCaravans(); toast('تم تسليم الشحنة +2 SP'); }
-      };
-      $('btn-caravan-refresh').onclick = refreshCaravans;
+      function startGame() {
+        const THREE = window.THREE;
+        const STORAGE_KEY = 'MMORPG_CITY_V83_CFG';
+        const saved = (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) { return {}; } })();
+        const $ = (id) => document.getElementById(id);
 
-      // ---------- Controls ----------
-      const keys = Object.create(null);
-      let joyVec = { x: 0, y: 0 }, turnHold = 0;
-      window.addEventListener('keydown', (e) => { keys[e.code] = true; if (e.code === 'Space') triggerJump(); });
-      window.addEventListener('keyup', (e) => { keys[e.code] = false; });
-
-      function triggerJump() {
-        const sup = getSupportHeight(localPlayer.x, localPlayer.z);
-        if (localPlayer.y <= sup + 0.08) { localPlayer.vy = 8.2; localPlayer.jp = true; }
-      }
-      $('btn-jump').onclick = triggerJump;
-      $('btn-turn-l').onpointerdown = () => { turnHold = 1; };
-      $('btn-turn-r').onpointerdown = () => { turnHold = -1; };
-      window.addEventListener('pointerup', () => { turnHold = 0; });
-
-      const joyZone = $('joy-zone'), joyKnob = $('joy-knob');
-      let joyId = null;
-      joyZone.addEventListener('pointerdown', (e) => { joyId = e.pointerId; joyZone.setPointerCapture(e.pointerId); });
-      joyZone.addEventListener('pointermove', (e) => {
-        if (e.pointerId !== joyId) return;
-        const r = joyZone.getBoundingClientRect();
-        const cx = r.left + r.width/2, cy = r.top + r.height/2, maxR = r.width/2 - 18;
-        let dx = e.clientX - cx, dy = e.clientY - cy;
-        const dist = Math.hypot(dx, dy);
-        if (dist > maxR) { dx = (dx/dist)*maxR; dy = (dy/dist)*maxR; }
-        joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-        joyVec.x = dx/maxR; joyVec.y = dy/maxR;
-      });
-      const resetJoy = () => { joyId = null; joyVec = { x: 0, y: 0 }; joyKnob.style.transform = 'translate(0px,0px)'; };
-      joyZone.addEventListener('pointerup', resetJoy);
-      joyZone.addEventListener('pointercancel', resetJoy);
-
-      // ---------- Minimap ----------
-      const mmCtx = $('minimap').getContext('2d');
-      function drawMinimap() {
-        const w = 108, h = 108, cx = 54, cy = 54;
-        mmCtx.clearRect(0, 0, w, h);
-        mmCtx.fillStyle = state.biome === 'desert' ? '#784e23' : '#1f4d2e';
-        mmCtx.fillRect(0, 0, w, h);
-        // Gate marker
-        const gateX = cx + (0 - localPlayer.x) * 1.1;
-        const gateY = cy + (-28 - localPlayer.z) * 1.1;
-        mmCtx.fillStyle = '#eab308';
-        mmCtx.fillRect(gateX - 4, gateY - 2, 8, 4);
-        // Lake marker
-        const lx = cx + (16 - localPlayer.x) * 1.1;
-        const ly = cy + (-12 - localPlayer.z) * 1.1;
-        mmCtx.fillStyle = '#38bdf8';
-        mmCtx.beginPath(); mmCtx.arc(lx, ly, 9, 0, Math.PI*2); mmCtx.fill();
-        // Remotes
-        mmCtx.fillStyle = '#f97316';
-        state.remotes.forEach((e) => {
-          const rx = cx + (e.mesh.position.x - localPlayer.x) * 1.1;
-          const ry = cy + (e.mesh.position.z - localPlayer.z) * 1.1;
-          mmCtx.beginPath(); mmCtx.arc(rx, ry, 3.5, 0, Math.PI*2); mmCtx.fill();
-        });
-        // Local
-        mmCtx.fillStyle = '#fef08a';
-        mmCtx.beginPath(); mmCtx.arc(cx, cy, 4, 0, Math.PI*2); mmCtx.fill();
-        $('mm-coords').textContent = `X:${Math.round(localPlayer.x)} Z:${Math.round(localPlayer.z)} • ${state.remotes.size+1} لاعب`;
-      }
-
-      // ---------- Main Loop ----------
-      let lastTime = performance.now();
-      function animate(now) {
-        const dt = Math.min(0.05, (now - lastTime) / 1000);
-        lastTime = now;
-
-        const turn = (keys['KeyQ'] ? 1 : 0) - (keys['KeyE'] ? 1 : 0) + turnHold;
-        localPlayer.yaw += turn * 2.5 * dt;
-
-        let fwd = (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0) - (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0) - joyVec.y;
-        let str = (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) - (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0) + joyVec.x;
-        const m = Math.hypot(fwd, str);
-        if (m > 1) { fwd /= m; str /= m; }
-
-        const speed = silkState.mounted ? 12.2 : 7.8;
-        const sinY = Math.sin(localPlayer.yaw), cosY = Math.cos(localPlayer.yaw);
-        localPlayer.vx = (sinY * fwd + cosY * str) * speed;
-        localPlayer.vz = (cosY * fwd - sinY * str) * speed;
-        localPlayer.vy -= 21 * dt;
-        localPlayer.x += localPlayer.vx * dt;
-        localPlayer.z += localPlayer.vz * dt;
-        localPlayer.y += localPlayer.vy * dt;
-
-        const supY = getSupportHeight(localPlayer.x, localPlayer.z);
-        if (localPlayer.y <= supY) { localPlayer.y = supY; localPlayer.vy = 0; localPlayer.jp = false; }
-        localPlayer.mv = Math.hypot(localPlayer.vx, localPlayer.vz) > 0.2;
-
-        localMesh.position.set(localPlayer.x, localPlayer.y, localPlayer.z);
-        localMesh.rotation.y = localPlayer.yaw;
-
-        // Pet follows smoothly
-        if (petMesh.visible) {
-          const tx = localPlayer.x - cosY * 1.9 - sinY * 0.9;
-          const tz = localPlayer.z + sinY * 1.9 - cosY * 0.9;
-          petMesh.position.x += (tx - petMesh.position.x) * Math.min(1, dt * 6);
-          petMesh.position.z += (tz - petMesh.position.z) * Math.min(1, dt * 6);
-          petMesh.position.y = getSupportHeight(petMesh.position.x, petMesh.position.z);
-          petMesh.rotation.y = localPlayer.yaw;
+        function toast(msg) {
+          const el = $('toast');
+          el.textContent = msg;
+          el.classList.add('show');
+          clearTimeout(el._t);
+          el._t = setTimeout(() => el.classList.remove('show'), 2100);
         }
 
-        // Crystals float
-        crystals.forEach((c, idx) => {
-          c.mesh.rotation.y += dt * 1.6;
-          c.mesh.position.y = c.baseY + Math.sin(now * 0.0025 + idx) * 0.28;
-        });
+        const accState = {
+          username: saved.username || '',
+          displayName: saved.displayName || '',
+          friends: Array.isArray(saved.friends) ? saved.friends : []
+        };
 
-        // Smooth remotes
-        state.remotes.forEach((e) => {
-          e.mesh.position.x += (e.target.x - e.mesh.position.x) * Math.min(1, dt * 8);
-          e.mesh.position.y += (e.target.y - e.mesh.position.y) * Math.min(1, dt * 8);
-          e.mesh.position.z += (e.target.z - e.mesh.position.z) * Math.min(1, dt * 8);
-          e.mesh.rotation.y += (e.target.yaw - e.mesh.rotation.y) * Math.min(1, dt * 8);
-        });
+        const silkState = {
+          job: saved.job || 'trader',
+          level: Number(saved.level || 1),
+          sp: Number(saved.sp || 5),
+          exp: Number(saved.exp || 0),
+          skills: saved.skills || { warrior: 0, rogue: 0, wizard: 0, cleric: 0, mining: 0 },
+          activeCaravanId: saved.activeCaravanId || '',
+          mounted: false
+        };
 
-        const camDist = silkState.mounted ? 11.2 : 9.2;
-        camera.position.set(localPlayer.x - sinY * camDist, localPlayer.y + (silkState.mounted ? 6.2 : 5.2), localPlayer.z - cosY * camDist);
-        camera.lookAt(localPlayer.x, localPlayer.y + 1.8, localPlayer.z);
+        const localPlayer = {
+          id: saved.id || ('p_' + Math.random().toString(36).slice(2, 10)),
+          name: saved.name || 'LittleHunter',
+          guild: 'WARRIORS',
+          x: 0, y: 0, z: 0, yaw: 0,
+          vx: 0, vy: 0, vz: 0,
+          mv: false, jp: false,
+          weapon: 'sword', torch: false, pet: true,
+          swingTimer: 0
+        };
 
-        drawMinimap();
-        renderer.render(scene, camera);
-        requestAnimationFrame(animate);
-      }
+        const state = {
+          gasUrl: saved.gasUrl || 'https://script.google.com/macros/s/AKfycbyiqw4DnhpatnnAMSf1EI01gS-RNzwo3FwK7puSGBYC2Fl7nO5uLFeb2HijG1Osr2E/exec',
+          room: saved.room || 'city1',
+          biome: saved.biome || 'meadow',
+          deltas: new Map(),
+          remotes: new Map(),
+          lastDeltaSync: 0,
+          pendingDeltas: []
+        };
 
-      window.addEventListener('resize', () => {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
+        $('inp-gas-url').value = state.gasUrl;
+        $('inp-room').value = state.room;
+        $('inp-name').value = localPlayer.name;
+        $('hud-name').textContent = localPlayer.name;
+        $('hud-lv').textContent = 'Lv ' + silkState.level;
+
+        // ---------- Scene & Renderer ----------
+        const container = $('canvas-wrap');
+        const scene = new THREE.Scene();
+        const skyMeadow = new THREE.Color(0x87ceeb);
+        const skyDesert = new THREE.Color(0xe6b88a);
+        scene.background = skyMeadow.clone();
+        scene.fog = new THREE.FogExp2(0x9bd6f0, 0.008);
+
+        const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 300);
+        let renderer;
+        try {
+          renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'default' });
+        } catch (e) {
+          return showFatal('WebGL غير متاح: ' + e.message);
+        }
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.setSize(window.innerWidth, window.innerHeight);
-      });
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        container.appendChild(renderer.domElement);
 
-      if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(()=>{});
-      if (!window.THREE) {
-        window.addEventListener('three-ready', function once(){
-          window.removeEventListener('three-ready', once);
-          location.reload();
+        scene.add(new THREE.HemisphereLight(0xffffff, 0x445533, 0.92));
+        const sunLight = new THREE.DirectionalLight(0xfff4d6, 1.35);
+        sunLight.position.set(28, 46, 22);
+        sunLight.castShadow = true;
+        sunLight.shadow.mapSize.set(1024, 1024);
+        const d = 42;
+        sunLight.shadow.camera.left = -d; sunLight.shadow.camera.right = d;
+        sunLight.shadow.camera.top = d; sunLight.shadow.camera.bottom = -d;
+        scene.add(sunLight);
+
+        function getTerrainHeight(x, z) {
+          const h = Math.sin(x * 0.045) * Math.cos(z * 0.045) * 1.4 + Math.sin((x + z) * 0.022) * 0.7;
+          return Math.max(0, Number(h.toFixed(2)));
+        }
+        function getSupportHeight(x, z) {
+          let base = getTerrainHeight(x, z);
+          state.deltas.forEach((b) => {
+            if (Math.abs(b.x - x) < 0.85 && Math.abs(b.z - z) < 0.85) {
+              base = Math.max(base, b.y + 1.4);
+            }
+          });
+          return base;
+        }
+
+        const terrainGeo = new THREE.PlaneGeometry(180, 180, 64, 64);
+        terrainGeo.rotateX(-Math.PI / 2);
+        const terrainMesh = new THREE.Mesh(terrainGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0.04 }));
+        terrainMesh.receiveShadow = true;
+        scene.add(terrainMesh);
+
+        function paintTerrain() {
+          const pos = terrainGeo.attributes.position;
+          const colors = new Float32Array(pos.count * 3);
+          const isDesert = state.biome === 'desert';
+          for (let i = 0; i < pos.count; i++) {
+            const vx = pos.getX(i), vz = pos.getZ(i), vy = getTerrainHeight(vx, vz);
+            pos.setY(i, vy);
+            const isPath = Math.abs(vx - Math.sin(vz * 0.06) * 8) < 4.5;
+            const c = isDesert
+              ? (isPath ? [0.85, 0.65, 0.35] : [0.76 + vy * 0.04, 0.56 + vy * 0.03, 0.30])
+              : (isPath ? [0.72, 0.60, 0.34] : [0.24 + vy * 0.05, 0.56 + vy * 0.05, 0.22]);
+            colors[i * 3] = c[0]; colors[i * 3 + 1] = c[1]; colors[i * 3 + 2] = c[2];
+          }
+          terrainGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+          terrainGeo.computeVertexNormals();
+          scene.background = isDesert ? skyDesert.clone() : skyMeadow.clone();
+          scene.fog.color = isDesert ? new THREE.Color(0xe6c39a) : new THREE.Color(0x9bd6f0);
+          $('btn-biome').textContent = 'البيئة: ' + (isDesert ? 'صحراء' : 'مروج');
+        }
+        paintTerrain();
+
+        // Landmarks
+        const envGroup = new THREE.Group();
+        scene.add(envGroup);
+
+        const lake = new THREE.Mesh(
+          new THREE.CircleGeometry(10, 32),
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.15, metalness: 0.35, transparent: true, opacity: 0.85 })
+        );
+        lake.rotation.x = -Math.PI / 2;
+        lake.position.set(16, getTerrainHeight(16, -12) + 0.18, -12);
+        envGroup.add(lake);
+
+        function buildPavilion(x, z) {
+          const g = new THREE.Group();
+          const wood = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.85 });
+          const roofMat = new THREE.MeshStandardMaterial({ color: 0xc27834, roughness: 0.75 });
+          [[-2.5,-2.5],[2.5,-2.5],[-2.5,2.5],[2.5,2.5]].forEach(([px, pz]) => {
+            const p = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.25, 4.2, 8), wood);
+            p.position.set(px, 2.1, pz); p.castShadow = true; g.add(p);
+          });
+          const roof = new THREE.Mesh(new THREE.ConeGeometry(4.8, 2.2, 4), roofMat);
+          roof.rotation.y = Math.PI / 4; roof.position.y = 5.1; roof.castShadow = true; g.add(roof);
+          g.position.set(x, getTerrainHeight(x, z), z);
+          envGroup.add(g);
+        }
+        buildPavilion(-13, -10);
+
+        function buildSilkRoadGate(x, z) {
+          const g = new THREE.Group();
+          const pillarMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.65 });
+          const roofMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.5, metalness: 0.2 });
+          [-4.5, 4.5].forEach((px) => {
+            const p = new THREE.Mesh(new THREE.BoxGeometry(1.1, 7.5, 1.1), pillarMat);
+            p.position.set(px, 3.75, 0); p.castShadow = true; g.add(p);
+            const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.55, 12, 12), new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xb91c1c, emissiveIntensity: 0.85 }));
+            lantern.position.set(px > 0 ? px - 1.0 : px + 1.0, 5.2, 0.8); g.add(lantern);
+          });
+          const beam = new THREE.Mesh(new THREE.BoxGeometry(12, 1.1, 1.5), pillarMat);
+          beam.position.set(0, 7.4, 0); beam.castShadow = true; g.add(beam);
+          const topRoof = new THREE.Mesh(new THREE.BoxGeometry(14, 0.9, 3.4), roofMat);
+          topRoof.position.set(0, 8.4, 0); topRoof.castShadow = true; g.add(topRoof);
+          g.position.set(x, getTerrainHeight(x, z), z);
+          envGroup.add(g);
+        }
+        buildSilkRoadGate(0, -28);
+
+        function buildTree(x, z) {
+          const g = new THREE.Group();
+          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.45, 3.0, 8), new THREE.MeshStandardMaterial({ color: 0x6b3e1f }));
+          trunk.position.y = 1.5; trunk.castShadow = true; g.add(trunk);
+          const leaves = new THREE.Mesh(new THREE.DodecahedronGeometry(2.0, 1), new THREE.MeshStandardMaterial({ color: 0x2e7d32, roughness: 0.8 }));
+          leaves.position.y = 4.0; leaves.castShadow = true; g.add(leaves);
+          g.position.set(x, getTerrainHeight(x, z), z);
+          envGroup.add(g);
+        }
+        [[-20,-16],[-24,4],[22,-20],[28,6],[-14,18],[18,16],[-8,-34],[10,-34]].forEach(([x,z]) => buildTree(x,z));
+
+        const crystals = [];
+        [[-5,-4,0xe879f9],[9,6,0xfacc15],[-9,10,0x38bdf8]].forEach(([x,z,c]) => {
+          const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.65, 0), new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.5, roughness: 0.2 }));
+          m.position.set(x, getTerrainHeight(x, z) + 1.4, z);
+          envGroup.add(m); crystals.push({ mesh: m, baseY: m.position.y });
         });
-      } else {
+
+        // ---------- VFX Particle Burst System ----------
+        const vfxParticles = [];
+        function spawnVfxBurst(x, y, z, colorHex, count = 14) {
+          const geo = new THREE.BoxGeometry(0.22, 0.22, 0.22);
+          const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+          for (let i = 0; i < count; i++) {
+            const p = new THREE.Mesh(geo, mat);
+            p.position.set(x, y, z);
+            const ang = Math.random() * Math.PI * 2;
+            const spd = 2.2 + Math.random() * 4.5;
+            scene.add(p);
+            vfxParticles.push({
+              mesh: p,
+              vx: Math.cos(ang) * spd,
+              vy: 2.5 + Math.random() * 4.0,
+              vz: Math.sin(ang) * spd,
+              life: 0.55 + Math.random() * 0.35
+            });
+          }
+        }
+
+        // ---------- Rabbits (Dynamic AI Wildlife) ----------
+        const rabbits = [];
+        function makeRabbitMesh() {
+          const g = new THREE.Group();
+          const fur = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.85 });
+          const earMat = new THREE.MeshStandardMaterial({ color: 0xfda4af, roughness: 0.8 });
+          const body = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.35, 0.65), fur);
+          body.position.y = 0.28; body.castShadow = true; g.add(body);
+          const head = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.32, 0.34), fur);
+          head.position.set(0, 0.52, 0.32); g.add(head);
+          const earL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.38, 0.1), fur);
+          earL.position.set(-0.1, 0.82, 0.28); g.add(earL);
+          const earR = earL.clone(); earR.position.x = 0.1; g.add(earR);
+          const nose = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.08), earMat);
+          nose.position.set(0, 0.5, 0.5); g.add(nose);
+          return g;
+        }
+        [[-7,-6],[6,9],[-16,5],[12,-2],[2,14],[-3,-15]].forEach(([rx, rz], i) => {
+          const mesh = makeRabbitMesh();
+          mesh.position.set(rx, getTerrainHeight(rx, rz), rz);
+          scene.add(mesh);
+          rabbits.push({
+            mesh, x: rx, z: rz, yaw: i * 1.1,
+            hopTimer: Math.random() * 2, vy: 0,
+            targetX: rx, targetZ: rz, pickTimer: 1 + Math.random() * 3
+          });
+        });
+
+        // ---------- Nameplate & Character Mesh ----------
+        function createNameSprite(name, guild, color) {
+          const c = document.createElement('canvas');
+          c.width = 256; c.height = 68;
+          const ctx = c.getContext('2d');
+          ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'center';
+          if (guild) {
+            ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#000'; ctx.lineWidth = 4;
+            ctx.strokeText(`<${guild}>`, 128, 22); ctx.fillText(`<${guild}>`, 128, 22);
+          }
+          ctx.font = 'bold 24px sans-serif'; ctx.fillStyle = color || '#fef08a';
+          ctx.strokeStyle = '#000'; ctx.lineWidth = 5;
+          ctx.strokeText(name, 128, 52); ctx.fillText(name, 128, 52);
+          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
+          sp.scale.set(3.2, 0.85, 1); sp.position.y = 3.25;
+          return sp;
+        }
+
+        function makeCharacterMesh(armorColor, name, guild, isLocal) {
+          const g = new THREE.Group();
+          const horse = new THREE.Group();
+          const horseMat = new THREE.MeshStandardMaterial({ color: 0x8d5524, roughness: 0.85 });
+          const hBody = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.75, 1.9), horseMat);
+          hBody.position.y = 0.85; hBody.castShadow = true; horse.add(hBody);
+          const hNeck = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.8, 0.45), horseMat);
+          hNeck.position.set(0, 1.35, 0.85); hNeck.rotation.x = 0.35; horse.add(hNeck);
+          const hHead = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.65), horseMat);
+          hHead.position.set(0, 1.65, 1.15); horse.add(hHead);
+          [[-0.32,-0.65],[0.32,-0.65],[-0.32,0.65],[0.32,0.65]].forEach(([lx,lz]) => {
+            const leg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.7, 0.22), horseMat);
+            leg.position.set(lx, 0.35, lz); horse.add(leg);
+          });
+          horse.visible = false; g.add(horse);
+
+          const rider = new THREE.Group();
+          const torsoMat = new THREE.MeshStandardMaterial({ color: armorColor, metalness: 0.35, roughness: 0.45 });
+          const beltMat = new THREE.MeshStandardMaterial({ color: 0xeab308, metalness: 0.5, roughness: 0.35 });
+          const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.7 });
+
+          const legL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.75, 0.32), torsoMat);
+          legL.position.set(-0.2, 0.375, 0); legL.castShadow = true; rider.add(legL);
+          const legR = legL.clone(); legR.position.x = 0.2; rider.add(legR);
+
+          const body = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.95, 0.48), torsoMat);
+          body.position.y = 1.22; body.castShadow = true; rider.add(body);
+          const belt = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.2, 0.52), beltMat);
+          belt.position.y = 0.85; rider.add(belt);
+
+          const shL = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.28, 0.46), torsoMat);
+          shL.position.set(-0.56, 1.56, 0); rider.add(shL);
+          const shR = shL.clone(); shR.position.x = 0.56; rider.add(shR);
+
+          const head = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.56, 0.56), skinMat);
+          head.position.y = 2.02; head.castShadow = true; rider.add(head);
+          const hair = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.22, 0.6), new THREE.MeshStandardMaterial({ color: 0x451a03 }));
+          hair.position.y = 2.26; rider.add(hair);
+
+          const weaponGroup = new THREE.Group();
+          const blade = new THREE.Mesh(
+            new THREE.BoxGeometry(0.12, 1.45, 0.08),
+            new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.75, metalness: 0.8, roughness: 0.2 })
+          );
+          blade.position.y = 0.72; weaponGroup.add(blade);
+          weaponGroup.position.set(0.62, 1.15, 0.25); weaponGroup.rotation.x = 0.5;
+          rider.add(weaponGroup);
+
+          const torchLight = new THREE.PointLight(0xff9933, 0, 14);
+          torchLight.position.set(-0.6, 1.8, 0.4); rider.add(torchLight);
+          g.add(rider);
+
+          const aura = new THREE.Mesh(
+            new THREE.RingGeometry(0.75, 0.95, 24),
+            new THREE.MeshBasicMaterial({ color: isLocal ? 0x38bdf8 : 0xf59e0b, side: THREE.DoubleSide, transparent: true, opacity: 0.6 })
+          );
+          aura.rotation.x = -Math.PI / 2; aura.position.y = 0.05; g.add(aura);
+          g.add(createNameSprite(name, guild, isLocal ? '#fde047' : '#ffffff'));
+
+          g.userData = { horse, rider, legL, legR, weaponGroup, blade, torchLight };
+          return g;
+        }
+
+        function makePetMesh(ownerName) {
+          const g = new THREE.Group();
+          const fur = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.85 });
+          const body = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.45, 0.85), fur);
+          body.position.y = 0.45; body.castShadow = true; g.add(body);
+          const head = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.42, 0.42), fur);
+          head.position.set(0, 0.72, 0.42); g.add(head);
+          const glasses = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.12, 0.08), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+          glasses.position.set(0, 0.74, 0.62); g.add(glasses);
+          const lbl = createNameSprite(ownerName + '_Pet', 'Gimme That', '#fde047');
+          lbl.position.y = 1.65; lbl.scale.set(2.4, 0.65, 1); g.add(lbl);
+          return g;
+        }
+
+        const localMesh = makeCharacterMesh(0x0f766e, localPlayer.name, localPlayer.guild, true);
+        scene.add(localMesh);
+        const petMesh = makePetMesh(localPlayer.name);
+        scene.add(petMesh);
+
+        // ---------- Building & Mining ----------
+        const deltaMeshes = new Map();
+        function applyWorldDelta(d, queueSync = false) {
+          if (!d || !d.key) return;
+          const parts = String(d.key).split(',').map(Number);
+          if (parts.length < 3 || parts.some(Number.isNaN)) return;
+          const [gx, gy, gz] = parts;
+          const old = deltaMeshes.get(d.key);
+          if (old) { scene.remove(old); deltaMeshes.delete(d.key); state.deltas.delete(d.key); }
+          if (d.type !== 'mine') {
+            const colorMap = { grass: 0x22c55e, stone: 0x64748b, ore: 0x38bdf8 };
+            const block = new THREE.Mesh(
+              new THREE.BoxGeometry(1.4, 1.4, 1.4),
+              new THREE.MeshStandardMaterial({ color: colorMap[d.kind] || 0x22c55e, roughness: 0.75 })
+            );
+            block.position.set(gx, gy + 0.7, gz);
+            block.castShadow = true; block.receiveShadow = true;
+            scene.add(block);
+            deltaMeshes.set(d.key, block);
+            state.deltas.set(d.key, { x: gx, y: gy, z: gz });
+          }
+          if (queueSync) {
+            state.pendingDeltas.push({ by: localPlayer.id, type: d.type, key: d.key, kind: d.kind || 'grass', ts: Date.now() });
+          }
+        }
+
+        // ---------- Networking ----------
+        let moveInFlight = false;
+        function upsertRemotePlayer(p) {
+          if (!p || !p.id || p.id === localPlayer.id) return;
+          let entry = state.remotes.get(p.id);
+          if (!entry) {
+            const mesh = makeCharacterMesh(0xb45309, p.name || 'Player', 'WARRIORS', false);
+            mesh.position.set(p.x || 0, p.y || 0, p.z || 0);
+            scene.add(mesh);
+            entry = { mesh, target: { x: p.x || 0, y: p.y || 0, z: p.z || 0, yaw: p.yaw || 0 }, lastSeen: Date.now() };
+            state.remotes.set(p.id, entry);
+          } else {
+            entry.target = { x: Number(p.x ?? entry.target.x), y: Number(p.y ?? entry.target.y), z: Number(p.z ?? entry.target.z), yaw: Number(p.yaw ?? entry.target.yaw) };
+            entry.lastSeen = Date.now();
+          }
+        }
+
+        async function sendHeartbeat() {
+          if (!state.gasUrl || moveInFlight) return;
+          moveInFlight = true;
+          try {
+            const res = await fetch(state.gasUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                action: 'move', room: state.room, returnRoom: true,
+                player: {
+                  id: localPlayer.id, name: localPlayer.name, username: accState.username,
+                  x: Number(localPlayer.x.toFixed(2)), y: Number(localPlayer.y.toFixed(2)), z: Number(localPlayer.z.toFixed(2)),
+                  yaw: Number(localPlayer.yaw.toFixed(2)), mv: localPlayer.mv, jp: localPlayer.jp,
+                  weapon: localPlayer.weapon, torch: localPlayer.torch
+                }
+              })
+            });
+            const data = await res.json();
+            if (data && data.ok) {
+              $('net-dot').classList.add('ok');
+              const players = data.players || {};
+              Object.keys(players).filter((id) => id !== localPlayer.id).forEach((id) => upsertRemotePlayer(players[id]));
+              for (const [id, e] of state.remotes.entries()) {
+                if (Date.now() - e.lastSeen > 12000) { scene.remove(e.mesh); state.remotes.delete(id); }
+              }
+              $('net-label').textContent = `v83 • متصل (${state.remotes.size + 1})`;
+            }
+          } catch (e) {
+            $('net-dot').classList.remove('ok');
+          } finally {
+            moveInFlight = false;
+          }
+        }
+        setInterval(sendHeartbeat, 950);
+
+        async function syncDeltas() {
+          if (!state.gasUrl) return;
+          const batch = state.pendingDeltas.splice(0, 20);
+          try {
+            const res = await fetch(state.gasUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'sync', room: state.room, since: state.lastDeltaSync, deltas: batch })
+            });
+            const d = await res.json();
+            if (d && d.ok) {
+              state.lastDeltaSync = Number(d.ts || state.lastDeltaSync);
+              (d.deltas || []).forEach((item) => { if (item.by !== localPlayer.id) applyWorldDelta(item, false); });
+            }
+          } catch (e) {}
+        }
+        setInterval(syncDeltas, 2600);
+
+        // ---------- UI & Actions ----------
+        function closeModals(exceptId) {
+          ['net-modal','acc-modal','caravan-modal','skills-modal'].forEach((id) => { if (id !== exceptId) $(id).classList.remove('open'); });
+        }
+        $('btn-toggle-net').onclick = () => { closeModals('net-modal'); $('net-modal').classList.toggle('open'); };
+        $('btn-account').onclick = () => { closeModals('acc-modal'); $('acc-modal').classList.toggle('open'); if (accState.username) refreshFriends(); };
+        $('btn-caravan').onclick = () => { closeModals('caravan-modal'); $('caravan-modal').classList.toggle('open'); refreshCaravans(); };
+        $('btn-skills').onclick = () => { closeModals('skills-modal'); $('skills-modal').classList.toggle('open'); renderSkills(); };
+        $('btn-biome').onclick = () => { state.biome = state.biome === 'meadow' ? 'desert' : 'meadow'; paintTerrain(); persistCfg(); toast('تم تغيير البيئة'); };
+        $('btn-fullscreen').onclick = () => {
+          if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(()=>{});
+          else document.exitFullscreen?.().catch(()=>{});
+        };
+
+        function persistCfg() {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            ...saved, id: localPlayer.id, name: localPlayer.name, gasUrl: state.gasUrl,
+            room: state.room, biome: state.biome, username: accState.username,
+            displayName: accState.displayName, friends: accState.friends,
+            job: silkState.job, level: silkState.level, sp: silkState.sp, exp: silkState.exp,
+            skills: silkState.skills, activeCaravanId: silkState.activeCaravanId
+          }));
+        }
+
+        document.querySelectorAll('.slot').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const s = btn.getAttribute('data-slot');
+            if (s === 'torch') {
+              localPlayer.torch = !localPlayer.torch;
+              localMesh.userData.torchLight.intensity = localPlayer.torch ? 2.5 : 0;
+              btn.classList.toggle('active', localPlayer.torch);
+              return toast(localPlayer.torch ? 'تم تشغيل الشعلة' : 'تم إطفاء الشعلة');
+            }
+            if (s === 'pet') {
+              localPlayer.pet = !localPlayer.pet; petMesh.visible = localPlayer.pet;
+              btn.classList.toggle('active', localPlayer.pet); return;
+            }
+            if (s === 'block') {
+              const gx = Math.round(localPlayer.x + Math.sin(localPlayer.yaw) * 2.5);
+              const gz = Math.round(localPlayer.z + Math.cos(localPlayer.yaw) * 2.5);
+              const gy = Math.round(getTerrainHeight(gx, gz));
+              const key = `${gx},${gy},${gz}`;
+              applyWorldDelta({ key, type: 'place', kind: 'grass' }, true);
+              spawnVfxBurst(gx, gy + 1.0, gz, 0x22c55e, 14);
+              return toast('تم بناء مكعب');
+            }
+            localPlayer.weapon = s;
+            document.querySelectorAll('.slot').forEach((x) => { if (['sword','pickaxe','staff'].includes(x.getAttribute('data-slot'))) x.classList.remove('active'); });
+            btn.classList.add('active');
+            const bladeCol = s === 'pickaxe' ? 0xf59e0b : (s === 'staff' ? 0xc084fc : 0x38bdf8);
+            localMesh.userData.blade.material.color.setHex(bladeCol);
+            localMesh.userData.blade.material.emissive.setHex(bladeCol);
+            toast('تم اختيار: ' + s);
+          });
+        });
+
+        $('btn-mount').onclick = () => {
+          silkState.mounted = !silkState.mounted;
+          localMesh.userData.horse.visible = silkState.mounted;
+          localMesh.userData.rider.position.y = silkState.mounted ? 0.95 : 0;
+          spawnVfxBurst(localPlayer.x, localPlayer.y + 0.8, localPlayer.z, 0xfacc15, 12);
+          toast(silkState.mounted ? 'ركبت الحصان (+55% سرعة)' : 'نزلت عن الحصان');
+        };
+
+        $('btn-action').onclick = () => {
+          localPlayer.swingTimer = 0.25;
+          const tx = localPlayer.x + Math.sin(localPlayer.yaw) * 2.4;
+          const tz = localPlayer.z + Math.cos(localPlayer.yaw) * 2.4;
+          const ty = getSupportHeight(tx, tz);
+
+          if (localPlayer.weapon === 'pickaxe') {
+            // Mine nearest delta block if in range
+            let minedKey = null;
+            state.deltas.forEach((b, k) => { if (Math.hypot(b.x - tx, b.z - tz) < 2.2) minedKey = k; });
+            if (minedKey) {
+              applyWorldDelta({ key: minedKey, type: 'mine' }, true);
+              spawnVfxBurst(tx, ty + 0.6, tz, 0xf59e0b, 16);
+              toast('تم حفر المكعب!');
+            } else {
+              spawnVfxBurst(tx, ty + 0.4, tz, 0x94a3b8, 8);
+            }
+            silkState.exp += 15;
+            if (silkState.exp >= silkState.level * 100) {
+              silkState.exp = 0; silkState.level += 1; silkState.sp += 2;
+              $('hud-lv').textContent = 'Lv ' + silkState.level;
+              toast('ترقية مستوى! Lv ' + silkState.level);
+            }
+            persistCfg();
+          } else {
+            spawnVfxBurst(tx, ty + 1.0, tz, localPlayer.weapon === 'staff' ? 0xc084fc : 0x38bdf8, 14);
+          }
+        };
+
+        $('btn-save-net').onclick = () => {
+          state.gasUrl = $('inp-gas-url').value.trim();
+          state.room = ($('inp-room').value.trim() || 'city1').slice(0, 24);
+          localPlayer.name = ($('inp-name').value.trim() || 'LittleHunter').slice(0, 24);
+          $('hud-name').textContent = localPlayer.name;
+          persistCfg(); $('net-modal').classList.remove('open');
+          sendHeartbeat(); toast('تم الحفظ والاتصال');
+        };
+        $('btn-burst').onclick = sendHeartbeat;
+
+        const SKILL_META = [
+          { id: 'warrior', name: 'المحارب (Warrior)' }, { id: 'rogue', name: 'المتسلل (Rogue)' },
+          { id: 'wizard', name: 'الساحر (Wizard)' }, { id: 'cleric', name: 'الدعم (Cleric)' },
+          { id: 'mining', name: 'التعدين (Mining)' }
+        ];
+        function renderSkills() {
+          $('sp-badge').textContent = `SP: ${silkState.sp} • Lv ${silkState.level}`;
+          $('skills-list').innerHTML = SKILL_META.map((s) => `
+            <div class="item-row"><span>${s.name}</span><div style="display:flex;gap:6px;align-items:center;"><strong>${silkState.skills[s.id]||0}</strong><button class="btn" data-sk="${s.id}" ${silkState.sp<=0?'disabled':''}>+1</button></div></div>`).join('');
+          $('skills-list').querySelectorAll('button[data-sk]').forEach((b) => {
+            b.onclick = () => {
+              if (silkState.sp <= 0) return;
+              const id = b.getAttribute('data-sk');
+              silkState.sp -= 1; silkState.skills[id] = (silkState.skills[id] || 0) + 1;
+              persistCfg(); renderSkills();
+            };
+          });
+        }
+
+        async function apiPost(payload) {
+          if (!state.gasUrl) return { ok: false };
+          const r = await fetch(state.gasUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+          return r.json();
+        }
+        async function refreshFriends() {
+          if (!state.gasUrl || !accState.username) return;
+          try {
+            const r = await fetch(`${state.gasUrl}?action=friends_status&username=${encodeURIComponent(accState.username)}`);
+            const d = await r.json();
+            if (d && d.ok) $('friends-list').innerHTML = (d.friends||[]).map((f)=>`<div class="item-row"><span>${f.username}</span><span class="${f.online?'pill-ok':'pill-off'}">${f.online?'متصل':'غير متصل'}</span></div>`).join('') || '<div class="small-note">لا يوجد أصدقاء</div>';
+          } catch(e){}
+        }
+        $('btn-login').onclick = async () => { const d = await apiPost({ authAction: 'login', username: $('acc-user').value.trim(), password: $('acc-pass').value }); if (d.ok) { accState.username = d.username; $('acc-status').textContent = d.username; persistCfg(); refreshFriends(); toast('تم الدخول'); } };
+        $('btn-register').onclick = async () => { const d = await apiPost({ authAction: 'register', username: $('acc-user').value.trim(), password: $('acc-pass').value }); if (d.ok) { accState.username = d.username; $('acc-status').textContent = d.username; persistCfg(); toast('تم إنشاء الحساب'); } };
+        $('btn-add-friend').onclick = async () => { const d = await apiPost({ authAction: 'add_friend', username: accState.username, friend: $('inp-friend').value.trim() }); if (d.ok) { $('inp-friend').value = ''; refreshFriends(); } };
+        $('btn-refresh-friends').onclick = refreshFriends;
+
+        async function refreshCaravans() {
+          try { const d = await apiPost({ action: 'caravan_list', room: state.room }); if (d.ok) $('caravans-list').innerHTML = (d.caravans||[]).map((c)=>`<div class="item-row"><span>${c.owner} • ${c.from}→${c.to}</span><span class="pill-ok">${c.status}</span></div>`).join('') || '<div class="small-note">لا توجد قوافل</div>'; } catch(e){}
+        }
+        $('btn-caravan-start').onclick = async () => { const d = await apiPost({ action: 'caravan_start', room: state.room, toRoom: $('sel-caravan-dest').value, owner: accState.username||localPlayer.name, job: $('sel-job').value, value: 120 }); if (d.ok && d.caravan) { silkState.activeCaravanId = d.caravan.id; persistCfg(); refreshCaravans(); toast('انطلقت القافلة'); } };
+        $('btn-caravan-deliver').onclick = async () => { if (!silkState.activeCaravanId) return toast('لا توجد قافلة نشطة'); const d = await apiPost({ action: 'caravan_deliver', room: state.room, caravanId: silkState.activeCaravanId }); if (d.ok) { silkState.activeCaravanId = ''; silkState.sp += 2; persistCfg(); refreshCaravans(); toast('تم تسليم الشحنة +2 SP'); } };
+        $('btn-caravan-refresh').onclick = refreshCaravans;
+
+        // ---------- Controls ----------
+        const keys = Object.create(null);
+        let joyVec = { x: 0, y: 0 }, turnHold = 0;
+        window.addEventListener('keydown', (e) => { keys[e.code] = true; if (e.code === 'Space') triggerJump(); });
+        window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+        function triggerJump() {
+          const sup = getSupportHeight(localPlayer.x, localPlayer.z);
+          if (localPlayer.y <= sup + 0.08) { localPlayer.vy = 8.4; localPlayer.jp = true; }
+        }
+        $('btn-jump').onclick = triggerJump;
+        $('btn-turn-l').onpointerdown = () => { turnHold = 1; };
+        $('btn-turn-r').onpointerdown = () => { turnHold = -1; };
+        window.addEventListener('pointerup', () => { turnHold = 0; });
+
+        const joyZone = $('joy-zone'), joyKnob = $('joy-knob');
+        let joyId = null;
+        joyZone.addEventListener('pointerdown', (e) => { joyId = e.pointerId; joyZone.setPointerCapture(e.pointerId); });
+        joyZone.addEventListener('pointermove', (e) => {
+          if (e.pointerId !== joyId) return;
+          const r = joyZone.getBoundingClientRect();
+          const cx = r.left + r.width/2, cy = r.top + r.height/2, maxR = r.width/2 - 18;
+          let dx = e.clientX - cx, dy = e.clientY - cy, dist = Math.hypot(dx, dy);
+          if (dist > maxR) { dx = (dx/dist)*maxR; dy = (dy/dist)*maxR; }
+          joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+          joyVec.x = dx/maxR; joyVec.y = dy/maxR;
+        });
+        const resetJoy = () => { joyId = null; joyVec = { x: 0, y: 0 }; joyKnob.style.transform = 'translate(0px,0px)'; };
+        joyZone.addEventListener('pointerup', resetJoy); joyZone.addEventListener('pointercancel', resetJoy);
+
+        // ---------- Minimap ----------
+        const mmCtx = $('minimap').getContext('2d');
+        function drawMinimap() {
+          const cx = 52, cy = 52;
+          mmCtx.clearRect(0, 0, 104, 104);
+          mmCtx.fillStyle = state.biome === 'desert' ? '#784e23' : '#1f4d2e';
+          mmCtx.fillRect(0, 0, 104, 104);
+          mmCtx.fillStyle = '#eab308';
+          mmCtx.fillRect(cx + (0 - localPlayer.x)*1.1 - 4, cy + (-28 - localPlayer.z)*1.1 - 2, 8, 4);
+          mmCtx.fillStyle = '#38bdf8';
+          mmCtx.beginPath(); mmCtx.arc(cx + (16 - localPlayer.x)*1.1, cy + (-12 - localPlayer.z)*1.1, 8, 0, Math.PI*2); mmCtx.fill();
+          mmCtx.fillStyle = '#f8fafc';
+          rabbits.forEach((rb) => { mmCtx.fillRect(cx + (rb.x - localPlayer.x)*1.1 - 1.5, cy + (rb.z - localPlayer.z)*1.1 - 1.5, 3, 3); });
+          mmCtx.fillStyle = '#f97316';
+          state.remotes.forEach((e) => { mmCtx.beginPath(); mmCtx.arc(cx + (e.mesh.position.x - localPlayer.x)*1.1, cy + (e.mesh.position.z - localPlayer.z)*1.1, 3.5, 0, Math.PI*2); mmCtx.fill(); });
+          mmCtx.fillStyle = '#fef08a';
+          mmCtx.beginPath(); mmCtx.arc(cx, cy, 4, 0, Math.PI*2); mmCtx.fill();
+          $('mm-coords').textContent = `X:${Math.round(localPlayer.x)} Z:${Math.round(localPlayer.z)} • ${state.remotes.size+1} لاعب`;
+        }
+
+        // ---------- Loop ----------
+        let lastTime = performance.now(), walkPhase = 0;
+        function animate(now) {
+          const dt = Math.min(0.05, (now - lastTime) / 1000);
+          lastTime = now;
+
+          const turn = (keys['KeyQ'] ? 1 : 0) - (keys['KeyE'] ? 1 : 0) + turnHold;
+          localPlayer.yaw += turn * 2.6 * dt;
+
+          let fwd = (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0) - (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0) - joyVec.y;
+          let str = (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) - (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0) + joyVec.x;
+          const m = Math.hypot(fwd, str);
+          if (m > 1) { fwd /= m; str /= m; }
+
+          const speed = silkState.mounted ? 12.6 : 8.0;
+          const sinY = Math.sin(localPlayer.yaw), cosY = Math.cos(localPlayer.yaw);
+          localPlayer.vx = (sinY * fwd + cosY * str) * speed;
+          localPlayer.vz = (cosY * fwd - sinY * str) * speed;
+          localPlayer.vy -= 21.5 * dt;
+          localPlayer.x += localPlayer.vx * dt;
+          localPlayer.z += localPlayer.vz * dt;
+          localPlayer.y += localPlayer.vy * dt;
+
+          const supY = getSupportHeight(localPlayer.x, localPlayer.z);
+          if (localPlayer.y <= supY) { localPlayer.y = supY; localPlayer.vy = 0; localPlayer.jp = false; }
+          localPlayer.mv = Math.hypot(localPlayer.vx, localPlayer.vz) > 0.25;
+
+          localMesh.position.set(localPlayer.x, localPlayer.y, localPlayer.z);
+          localMesh.rotation.y = localPlayer.yaw;
+
+          // Leg & weapon swing dynamics
+          if (localPlayer.mv) {
+            walkPhase += dt * (silkState.mounted ? 14 : 10);
+            localMesh.userData.legL.rotation.x = Math.sin(walkPhase) * 0.55;
+            localMesh.userData.legR.rotation.x = -Math.sin(walkPhase) * 0.55;
+          } else {
+            localMesh.userData.legL.rotation.x *= 0.8;
+            localMesh.userData.legR.rotation.x *= 0.8;
+          }
+          if (localPlayer.swingTimer > 0) {
+            localPlayer.swingTimer -= dt;
+            localMesh.userData.weaponGroup.rotation.x = 1.75;
+          } else {
+            localMesh.userData.weaponGroup.rotation.x += (0.5 - localMesh.userData.weaponGroup.rotation.x) * 0.25;
+          }
+
+          // Pet follows
+          if (petMesh.visible) {
+            const tx = localPlayer.x - cosY * 1.9 - sinY * 0.9, tz = localPlayer.z + sinY * 1.9 - cosY * 0.9;
+            petMesh.position.x += (tx - petMesh.position.x) * Math.min(1, dt * 6);
+            petMesh.position.z += (tz - petMesh.position.z) * Math.min(1, dt * 6);
+            petMesh.position.y = getSupportHeight(petMesh.position.x, petMesh.position.z);
+            petMesh.rotation.y = localPlayer.yaw;
+          }
+
+          // Rabbits AI
+          rabbits.forEach((rb) => {
+            rb.pickTimer -= dt;
+            if (rb.pickTimer <= 0) {
+              rb.pickTimer = 2.2 + Math.random() * 3.5;
+              const ang = Math.random() * Math.PI * 2;
+              const dist = 3 + Math.random() * 9;
+              rb.targetX = Math.max(-42, Math.min(42, rb.x + Math.cos(ang) * dist));
+              rb.targetZ = Math.max(-42, Math.min(42, rb.z + Math.sin(ang) * dist));
+            }
+            const dx = rb.targetX - rb.x, dz = rb.targetZ - rb.z, dist = Math.hypot(dx, dz);
+            if (dist > 0.4) {
+              rb.yaw = Math.atan2(dx, dz);
+              rb.x += (dx / dist) * 2.1 * dt;
+              rb.z += (dz / dist) * 2.1 * dt;
+              rb.hopTimer += dt * 7;
+            }
+            const gy = getTerrainHeight(rb.x, rb.z);
+            rb.mesh.position.set(rb.x, gy + Math.abs(Math.sin(rb.hopTimer)) * 0.42, rb.z);
+            rb.mesh.rotation.y = rb.yaw;
+          });
+
+          // VFX update
+          for (let i = vfxParticles.length - 1; i >= 0; i--) {
+            const p = vfxParticles[i];
+            p.life -= dt;
+            if (p.life <= 0) { scene.remove(p.mesh); vfxParticles.splice(i, 1); continue; }
+            p.vy -= 12 * dt;
+            p.mesh.position.x += p.vx * dt;
+            p.mesh.position.y += p.vy * dt;
+            p.mesh.position.z += p.vz * dt;
+            p.mesh.scale.setScalar(Math.max(0.05, p.life * 1.4));
+          }
+
+          // Crystals
+          crystals.forEach((c, idx) => {
+            c.mesh.rotation.y += dt * 1.6;
+            c.mesh.position.y = c.baseY + Math.sin(now * 0.0025 + idx) * 0.28;
+          });
+
+          // Remotes interpolation
+          state.remotes.forEach((e) => {
+            e.mesh.position.x += (e.target.x - e.mesh.position.x) * Math.min(1, dt * 8);
+            e.mesh.position.y += (e.target.y - e.mesh.position.y) * Math.min(1, dt * 8);
+            e.mesh.position.z += (e.target.z - e.mesh.position.z) * Math.min(1, dt * 8);
+            e.mesh.rotation.y += (e.target.yaw - e.mesh.rotation.y) * Math.min(1, dt * 8);
+          });
+
+          const camDist = silkState.mounted ? 11.4 : 9.4;
+          camera.position.set(localPlayer.x - sinY * camDist, localPlayer.y + (silkState.mounted ? 6.4 : 5.3), localPlayer.z - cosY * camDist);
+          camera.lookAt(localPlayer.x, localPlayer.y + 1.8, localPlayer.z);
+
+          drawMinimap();
+          renderer.render(scene, camera);
+          requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', () => {
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(()=>{});
         requestAnimationFrame(animate);
       }
     })();

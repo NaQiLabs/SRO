@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mmorpg-v81-1-shell';
+const CACHE_NAME = 'mmorpg-v83-shell';
 const SHELL_ASSETS = ['./', './index.html', './manifest.json'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(SHELL_ASSETS)).catch(()=>{}));
