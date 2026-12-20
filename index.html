@@ -1213,7 +1213,6 @@
       }
       updateMineHud();
 
-      requestAnimationFrame(animate);
         const dt = Math.min(0.05, (now - lastTime) / 1000);
         lastTime = now;
 
@@ -1248,6 +1247,7 @@
 
         if (localPlayer.mv && now - lastBcAt > 120) { lastBcAt = now; broadcastLocalMove(); }
         renderer.render(scene, camera);
+        requestAnimationFrame(animate);
       }
 
       window.addEventListener('resize', () => {
@@ -1484,6 +1484,12 @@
         });
       }
       renderSkills();
+
+
+      window.addEventListener('error', (ev) => {
+        const lbl = $('net-label');
+        if (lbl) lbl.textContent = 'v79 • خطأ: ' + (ev.message || 'Runtime');
+      });
 
       requestAnimationFrame(animate);
     })();
