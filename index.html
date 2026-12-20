@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>عالم MMORPG والمدينة 3D v79</title>
+  <style>
+    :root {
+      --bg: #0b1018;
+      --panel: rgba(15, 23, 36, 0.86);
+      --border: rgba(148, 163, 184, 0.25);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100dvh;
+      overflow: hidden; background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    }
+    #canvas-wrap { position: fixed; inset: 0; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+    .hud-top {
+      position: fixed; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); left: max(10px, env(safe-area-inset-left));
+      display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between;
+      pointer-events: none; z-index: 10;
+    }
+    .badge {
+      pointer-events: auto;
+      background: var(--panel); border: 1px solid var(--border);
+      backdrop-filter: blur(8px); border-radius: 10px;
+      padding: 6px 10px; font-size: 12px; display: flex; align-items: center; gap: 6px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
+    .dot.ok { background: var(--ok); }
+
+    .btn {
+      pointer-events: auto;
+      background: rgba(30, 41, 59, 0.92); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 10px; font-size: 12px; cursor: pointer;
+    }
+    .btn.primary { background: #0284c7; border-color: #38bdf8; }
+
+    #acc-modal {
+      position: fixed; top: 54px; left: 10px; width: min(360px, calc(100vw - 20px));
+      max-height: calc(100dvh - 76px); overflow-y: auto;
+      background: var(--panel); border: 1px solid var(--border);
+      backdrop-filter: blur(10px); border-radius: 12px; padding: 12px;
+      z-index: 25; display: none; flex-direction: column; gap: 8px;
+    }
+    #acc-modal.open { display: flex; }
+    #acc-modal label { font-size: 11px; color: var(--muted); }
+    #acc-modal input {
+      width: 100%; padding: 7px 9px; border-radius: 8px;
+      border: 1px solid var(--border); background: #0f172a; color: var(--text);
+      font-size: 12px;
+    }
+    .friend-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 8px; border-radius: 8px; background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border); font-size: 12px;
+    }
+    .pill-ok { color: var(--ok); font-weight: 600; }
+    .pill-off { color: var(--muted); }
+    .small-note { font-size: 11px; color: var(--muted); line-height: 1.5; }
+
+    #caravan-modal, #skills-modal {
+      position: fixed; top: 54px; left: 50%; transform: translateX(-50%);
+      width: min(390px, calc(100vw - 20px)); max-height: calc(100dvh - 80px);
+      overflow-y: auto; background: var(--panel); border: 1px solid var(--border);
+      backdrop-filter: blur(10px); border-radius: 12px; padding: 12px;
+      z-index: 26; display: none; flex-direction: column; gap: 8px;
+    }
+    #caravan-modal.open, #skills-modal.open { display: flex; }
+    .job-badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 600; background: #1e293b; border: 1px solid var(--border);
+    }
+    .skill-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 8px; border-radius: 8px; background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border); font-size: 12px;
+    }
+
+    #net-drawer {
+      position: fixed; top: 54px; right: 10px; width: min(350px, calc(100vw - 20px));
+      background: var(--panel); border: 1px solid var(--border);
+      backdrop-filter: blur(10px); border-radius: 12px; padding: 12px;
+      z-index: 20; display: none; flex-direction: column; gap: 8px;
+    }
+    #net-drawer.open { display: flex; }
+    #net-drawer label { font-size: 11px; color: var(--muted); }
+    #net-drawer input, #net-drawer select {
+      width: 100%; padding: 7px 9px; border-radius: 8px;
+      border: 1px solid var(--border); background: #0f172a; color: var(--text);
+      font-size: 12px;
+    }
+    .row { display: flex; gap: 8px; }
+
+    #joy-zone {
+      position: fixed; bottom: max(22px, env(safe-area-inset-bottom)); right: max(22px, env(safe-area-inset-right)); width: 116px; height: 116px;
+      border-radius: 50%; background: rgba(15, 23, 36, 0.45);
+      border: 1px solid var(--border); z-index: 15; touch-action: none;
+    }
+    #joy-knob {
+      position: absolute; top: 38px; left: 38px; width: 40px; height: 40px;
+      border-radius: 50%; background: rgba(56, 189, 248, 0.78);
+      border: 2px solid #e0f2fe; pointer-events: none;
+    }
+    .action-pad {
+      position: fixed; bottom: max(24px, env(safe-area-inset-bottom)); left: max(18px, env(safe-area-inset-left));
+      display: flex; flex-direction: column; gap: 8px; z-index: 15;
+    }
+    .pad-btn {
+      width: 58px; height: 46px; border-radius: 12px;
+      background: rgba(15, 23, 36, 0.8); border: 1px solid var(--border);
+      color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+  </style>
+  <meta name="theme-color" content="#0b1018" />
+  <link rel="manifest" href="./manifest.json" />
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+
+  <div class="hud-top">
+    <div class="badge">
+      <span id="net-dot" class="dot"></span>
+      <span id="net-label">v79 • بانتظار الاتصال</span>
+    </div>
+    <div class="badge">
+      <span>الغرفة: <strong id="hud-room">city1</strong></span>
+      <span>•</span>
+      <span>اللاعبون: <strong id="hud-remotes">0</strong></span>
+      <span>•</span>
+      <span>الفاصل: <strong id="hud-interval">1800ms</strong></span>
+      <span>•</span>
+      <span>النطاق: <strong id="hud-culled">0 خارج المدى</strong></span>
+      <span>•</span>
+      <span>P2P: <strong id="hud-p2p">0</strong></span>
+    </div>
+    <div class="row">
+      <button class="btn" id="btn-install-pwa" type="button" style="display:none;">تثبيت</button>
+      <button class="btn" id="btn-account" type="button">الحساب والأصدقاء</button>
+      <button class="btn" id="btn-mine" type="button">تعدين</button>
+      <button class="btn" id="btn-caravan" type="button">القافلة</button>
+      <button class="btn" id="btn-skills" type="button">المهارات (SP)</button>
+      <button class="btn" id="btn-fullscreen" type="button">ملء الشاشة</button>
+      <button class="btn" id="btn-burst" type="button">نبضة فورية</button>
+      <button class="btn primary" id="btn-toggle-net" type="button">إعدادات الشبكة</button>
+    </div>
+  </div>
+
+  <div id="net-drawer">
+    <div>
+      <label for="inp-gas-url">رابط Web App (Google Apps Script v79)</label>
+      <input id="inp-gas-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+    </div>
+    <div class="row">
+      <div style="flex:1">
+        <label for="inp-room">اسم الغرفة</label>
+        <input id="inp-room" type="text" value="city1" maxlength="24" />
+      </div>
+      <div style="flex:1">
+        <label for="inp-name">اسم اللاعب</label>
+        <input id="inp-name" type="text" value="Player_v79" maxlength="24" />
+      </div>
+    </div>
+    <div class="row">
+      <div style="flex:1">
+        <label for="sel-weapon">السلاح</label>
+        <select id="sel-weapon">
+          <option value="sword">سيف</option>
+          <option value="pickaxe">فأس</option>
+          <option value="staff">عصا</option>
+        </select>
+      </div>
+      <div style="flex:1; display:flex; align-items:flex-end; gap:6px;">
+        <button class="btn" id="btn-torch" type="button" style="flex:1">شعلة: إيقاف</button>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn" id="btn-toggle-rtc" type="button" style="flex:1">WebRTC P2P: تلقائي</button>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="btn-save-net" type="button" style="flex:1">حفظ وبدء المزامنة</button>
+      <button class="btn" id="btn-place-block" type="button">إضافة Delta</button>
+    </div>
+  </div>
+
+  <div id="acc-modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong style="font-size:13px;">الحساب والأصدقاء (v79)</strong>
+      <span id="acc-status" class="small-note">غير مسجل</span>
+    </div>
+    <div class="row">
+      <div style="flex:1">
+        <label for="acc-user">اسم المستخدم</label>
+        <input id="acc-user" type="text" placeholder="username" />
+      </div>
+      <div style="flex:1">
+        <label for="acc-pass">كلمة المرور</label>
+        <input id="acc-pass" type="password" placeholder="••••••" />
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="btn-login" type="button" style="flex:1">دخول</button>
+      <button class="btn" id="btn-register" type="button" style="flex:1">حساب جديد</button>
+    </div>
+    <div class="row">
+      <input id="inp-friend" type="text" placeholder="إضافة صديق..." />
+      <button class="btn" id="btn-add-friend" type="button">إضافة</button>
+      <button class="btn" id="btn-refresh-friends" type="button">تحديث</button>
+    </div>
+    <div id="friends-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+    <div class="small-note" id="mine-stats">الموارد المجمعة: 0 • التعديلات المحلية: 0</div>
+  </div>
+
+  <div id="caravan-modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong style="font-size:13px;">نظام القوافل (Silk Road v79)</strong>
+      <span id="caravan-status-badge" class="job-badge">متاح</span>
+    </div>
+    <div class="small-note" id="caravan-info">اختر دورك وابدأ قافلة تجارية بين المدن (city1 ↔ city2 ↔ arena).</div>
+    <div class="row">
+      <div style="flex:1">
+        <label for="sel-job">الدور</label>
+        <select id="sel-job">
+          <option value="trader">تاجر (Trader)</option>
+          <option value="hunter">حارس/صياد (Hunter)</option>
+          <option value="thief">لص (Thief)</option>
+        </select>
+      </div>
+      <div style="flex:1">
+        <label for="sel-caravan-dest">الوجهة</label>
+        <select id="sel-caravan-dest">
+          <option value="city2">city2</option>
+          <option value="arena">arena</option>
+          <option value="city1">city1</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="btn-caravan-start" type="button" style="flex:1">بدء القافلة</button>
+      <button class="btn" id="btn-caravan-deliver" type="button" style="flex:1">تسليم الشحنة</button>
+      <button class="btn" id="btn-caravan-refresh" type="button">تحديث</button>
+    </div>
+    <div id="caravans-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+  </div>
+
+  <div id="skills-modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong style="font-size:13px;">شجرة المهارات (SP)</strong>
+      <span id="sp-badge" class="job-badge">SP: 0 • Lv 1</span>
+    </div>
+    <div class="small-note">يمكنك دمج شجرتين (مثل Warrior + Cleric). تجنب تشتيت النقاط في كل الأشجار.</div>
+    <div id="skills-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+  </div>
+
+  <div id="joy-zone"><div id="joy-knob"></div></div>
+  <div class="action-pad">
+    <button class="pad-btn" id="btn-jump" type="button">قفز</button>
+    <button class="pad-btn" id="btn-turn-l" type="button">↺ يسار</button>
+    <button class="pad-btn" id="btn-turn-r" type="button">↻ يمين</button>
+  </div>
+
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script>
+    /* ===== Embedded FastMovementSync v79 (Zero external relative-path failure in GAS HtmlService) ===== */
+    (function (global) {
+      'use strict';
+
+      const NET_V79_CONFIG = {
+        version: 'v79',
+        moveIntervalActiveMs: 750,
+        moveIntervalSoloMs: 1800,
+        deltaSyncIntervalMs: 3200,
+        requestTimeoutMs: 2500,
+        minPosDelta: 0.04,
+        minYawDelta: 0.04,
+        sharpTurnYawDelta: 0.35,
+        maxBackoffMs: 8000,
+        deadReckoningMaxSec: 0.32,
+        posLerpSpeed: 10.0,
+        yawLerpSpeed: 12.0,
+        minRemoteMaxAgeMs: 9000,
+        interestRadius: 85,
+        maxSyncedRemotes: 16
+      };
+
+      function angleDiff(a, b) {
+        let d = a - b;
+        while (d > Math.PI) d -= Math.PI * 2;
+        while (d < -Math.PI) d += Math.PI * 2;
+        return d;
+      }
+
+      class FastMovementSyncV79 {
+        constructor(options) {
+          this.gasUrl = options.gasUrl || '';
+          this.room = options.room || 'city1';
+          this.getLocalState = options.getLocalState;
+          this.consumePendingDeltas = options.consumePendingDeltas || (() => []);
+          this.onPlayersUpdate = options.onPlayersUpdate || (() => {});
+          this.onDeltasUpdate = options.onDeltasUpdate || (() => {});
+          this.onStatusChange = options.onStatusChange || (() => {});
+
+          this.moveInFlight = false;
+          this.deltaInFlight = false;
+          this.moveAbort = null;
+          this.deltaAbort = null;
+
+          this.lastDeltaTs = 0;
+          this.lastMoveSentAt = 0;
+          this.lastDeltaSentAt = 0;
+          this.lastSample = null;
+          this.lastCosmeticsKey = '';
+
+          this.failCount = 0;
+          this.backoffUntil = 0;
+          this.remoteCount = 0;
+          this.timerId = null;
+          this.running = false;
+        }
+
+        setEndpoint(url, room) {
+          if (url !== undefined) this.gasUrl = url;
+          if (room !== undefined) this.room = room;
+        }
+
+        start() {
+          if (this.running) return;
+          this.running = true;
+          this._scheduleNext(200);
+        }
+
+        stop() {
+          this.running = false;
+          if (this.timerId) { clearTimeout(this.timerId); this.timerId = null; }
+          if (this.moveAbort) { try { this.moveAbort.abort(); } catch (e) {} }
+          if (this.deltaAbort) { try { this.deltaAbort.abort(); } catch (e) {} }
+        }
+
+        getDynamicIntervalMs() {
+          return this.remoteCount > 0
+            ? NET_V79_CONFIG.moveIntervalActiveMs
+            : NET_V79_CONFIG.moveIntervalSoloMs;
+        }
+
+        getRemoteMaxAgeMs() {
+          const interval = this.getDynamicIntervalMs();
+          return Math.max(NET_V79_CONFIG.minRemoteMaxAgeMs, interval * 6 + 3000);
+        }
+
+        _scheduleNext(delayMs) {
+          if (!this.running) return;
+          if (this.timerId) clearTimeout(this.timerId);
+          this.timerId = setTimeout(() => this._tick(), delayMs);
+        }
+
+        _tick() {
+          if (!this.running) return;
+          const now = Date.now();
+          if (now < this.backoffUntil) {
+            this._scheduleNext(Math.min(500, this.backoffUntil - now));
+            return;
+          }
+          this.sendMoveHeartbeat(false);
+          if (now - this.lastDeltaSentAt >= NET_V79_CONFIG.deltaSyncIntervalMs) {
+            this.syncDeltasNow();
+          }
+          this._scheduleNext(this.getDynamicIntervalMs());
+        }
+
+        _computeKinematics(cur, now) {
+          let vx = 0, vy = 0, vz = 0, yawRate = 0;
+          if (this.lastSample && now > this.lastSample.ts) {
+            const dt = (now - this.lastSample.ts) / 1000;
+            if (dt > 0.02 && dt < 2.5) {
+              vx = (cur.x - this.lastSample.x) / dt;
+              vy = (cur.y - this.lastSample.y) / dt;
+              vz = (cur.z - this.lastSample.z) / dt;
+              yawRate = angleDiff(cur.yaw, this.lastSample.yaw) / dt;
+            }
+          }
+          return {
+            vx: Number(vx.toFixed(2)),
+            vy: Number(vy.toFixed(2)),
+            vz: Number(vz.toFixed(2)),
+            yawRate: Number(yawRate.toFixed(2))
+          };
+        }
+
+        _shouldForceBurst(cur) {
+          if (!this.lastSample) return true;
+          const jumpEdge = Boolean(cur.jp) && !Boolean(this.lastSample.jp);
+          const sharpTurn = Math.abs(angleDiff(cur.yaw, this.lastSample.yaw)) >= NET_V79_CONFIG.sharpTurnYawDelta;
+          const moveChanged = Boolean(cur.mv) !== Boolean(this.lastSample.mv);
+          const cosKey = `${cur.weapon || 'sword'}|${cur.torch ? 1 : 0}|${cur.sunglasses !== false ? 1 : 0}|${cur.companionDog !== false ? 1 : 0}`;
+          return jumpEdge || sharpTurn || moveChanged || (cosKey !== this.lastCosmeticsKey);
+        }
+
+        _isDirty(cur) {
+          if (!this.lastSample) return true;
+          return Math.abs(cur.x - this.lastSample.x) >= NET_V79_CONFIG.minPosDelta ||
+                 Math.abs(cur.y - this.lastSample.y) >= NET_V79_CONFIG.minPosDelta ||
+                 Math.abs(cur.z - this.lastSample.z) >= NET_V79_CONFIG.minPosDelta ||
+                 Math.abs(angleDiff(cur.yaw, this.lastSample.yaw)) >= NET_V79_CONFIG.minYawDelta;
+        }
+
+        triggerInstantBurst() {
+          if (Date.now() < this.backoffUntil) return;
+          this.sendMoveHeartbeat(true);
+        }
+
+        async sendMoveHeartbeat(force) {
+          if (!this.gasUrl || this.moveInFlight) return;
+          const cur = this.getLocalState && this.getLocalState();
+          if (!cur || !cur.id) return;
+
+          const now = Date.now();
+          const burst = force || this._shouldForceBurst(cur);
+          const dirty = this._isDirty(cur);
+          const keepAliveDue = (now - this.lastMoveSentAt) >= 4000;
+          if (!burst && !dirty && !keepAliveDue) return;
+
+          const kin = this._computeKinematics(cur, now);
+          const cosKey = `${cur.weapon || 'sword'}|${cur.torch ? 1 : 0}|${cur.sunglasses !== false ? 1 : 0}|${cur.companionDog !== false ? 1 : 0}`;
+          const includeCosmetics = !this.lastSample || cosKey !== this.lastCosmeticsKey;
+
+          const playerPayload = {
+            id: cur.id, name: cur.name,
+            x: Number(cur.x.toFixed(2)), y: Number(cur.y.toFixed(2)), z: Number(cur.z.toFixed(2)),
+            yaw: Number(cur.yaw.toFixed(2)),
+            vx: kin.vx, vy: kin.vy, vz: kin.vz, yawRate: kin.yawRate,
+            mv: Boolean(cur.mv), jp: Boolean(cur.jp)
+          };
+          if (includeCosmetics) {
+            playerPayload.weapon = cur.weapon || 'sword';
+            playerPayload.torch = Boolean(cur.torch);
+            playerPayload.sunglasses = cur.sunglasses !== false;
+            playerPayload.companionDog = cur.companionDog !== false;
+          }
+
+          this.moveInFlight = true;
+          this.moveAbort = new AbortController();
+          const timeout = setTimeout(() => {
+            try { this.moveAbort.abort(); } catch (e) {}
+          }, NET_V79_CONFIG.requestTimeoutMs);
+
+          try {
+            const res = await fetch(this.gasUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'move', room: this.room, player: playerPayload, returnRoom: true }),
+              signal: this.moveAbort.signal
+            });
+            const data = await res.json();
+            if (data && data.ok) {
+              this.failCount = 0;
+              this.lastMoveSentAt = now;
+              this.lastSample = { x: cur.x, y: cur.y, z: cur.z, yaw: cur.yaw, mv: cur.mv, jp: cur.jp, ts: now };
+              if (includeCosmetics) this.lastCosmeticsKey = cosKey;
+
+              const players = data.players || {};
+              this.remoteCount = Object.keys(players).filter(id => id !== cur.id).length;
+              this.onPlayersUpdate(players, data.ts || now);
+              this.onStatusChange({ ok: true, mode: 'move', remoteCount: this.remoteCount });
+            } else {
+              this._registerFailure();
+            }
+          } catch (err) {
+            if (err && err.name !== 'AbortError') this._registerFailure();
+          } finally {
+            clearTimeout(timeout);
+            this.moveInFlight = false;
+          }
+        }
+
+        async syncDeltasNow() {
+          if (!this.gasUrl || this.deltaInFlight) return;
+          const pending = this.consumePendingDeltas() || [];
+          this.lastDeltaSentAt = Date.now();
+
+          this.deltaInFlight = true;
+          this.deltaAbort = new AbortController();
+          const timeout = setTimeout(() => {
+            try { this.deltaAbort.abort(); } catch (e) {}
+          }, NET_V79_CONFIG.requestTimeoutMs + 1000);
+
+          try {
+            const res = await fetch(this.gasUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'sync', room: this.room, since: this.lastDeltaTs, deltas: pending, returnRoom: false }),
+              signal: this.deltaAbort.signal
+            });
+            const data = await res.json();
+            if (data && data.ok) {
+              if (Array.isArray(data.deltas) && data.deltas.length) this.onDeltasUpdate(data.deltas);
+              if (data.ts) this.lastDeltaTs = data.ts;
+            }
+          } catch (err) {
+          } finally {
+            clearTimeout(timeout);
+            this.deltaInFlight = false;
+          }
+        }
+
+        _registerFailure() {
+          this.failCount = Math.min(this.failCount + 1, 6);
+          const delay = Math.min(NET_V79_CONFIG.maxBackoffMs, 600 * Math.pow(2, this.failCount));
+          this.backoffUntil = Date.now() + delay;
+          this.onStatusChange({ ok: false, backoffMs: delay, failCount: this.failCount });
+        }
+      }
+
+      function applyDeadReckoning(remoteObj, dt) {
+        if (!remoteObj || !remoteObj.mesh || !remoteObj.target) return;
+        const t = remoteObj.target;
+        const ageSec = Math.min(
+          NET_V79_CONFIG.deadReckoningMaxSec,
+          Math.max(0, (Date.now() - (t.localRecvTs || Date.now())) / 1000)
+        );
+        const predX = t.x + (t.vx || 0) * ageSec;
+        const predY = t.y + (t.vy || 0) * ageSec;
+        const predZ = t.z + (t.vz || 0) * ageSec;
+        const predYaw = t.yaw + (t.yawRate || 0) * ageSec;
+
+        const pAlpha = 1 - Math.exp(-NET_V79_CONFIG.posLerpSpeed * dt);
+        const yAlpha = 1 - Math.exp(-NET_V79_CONFIG.yawLerpSpeed * dt);
+
+        remoteObj.mesh.position.x += (predX - remoteObj.mesh.position.x) * pAlpha;
+        remoteObj.mesh.position.y += (predY - remoteObj.mesh.position.y) * pAlpha;
+        remoteObj.mesh.position.z += (predZ - remoteObj.mesh.position.z) * pAlpha;
+        remoteObj.mesh.rotation.y += angleDiff(predYaw, remoteObj.mesh.rotation.y) * yAlpha;
+      }
+
+      global.FastMovementSyncV79 = FastMovementSyncV79;
+      global.applyDeadReckoningV79 = applyDeadReckoning;
+    })(window);
+
+    /* ===== 3D Scene & Controls ===== */
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'MMORPG_CITY_V79_CFG';
+      const saved = (() => {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) { return {}; }
+      })();
+
+      const localPlayer = {
+        id: saved.id || ('p_' + Math.random().toString(36).slice(2, 10)),
+        name: saved.name || 'Player_v79',
+        x: 0, y: 0, z: 0, yaw: 0,
+        vx: 0, vy: 0, vz: 0,
+        mv: false, jp: false,
+        weapon: 'sword', torch: false, sunglasses: true, companionDog: true
+      };
+
+      const state = {
+        gasUrl: saved.gasUrl || 'https://script.google.com/macros/s/AKfycbyiqw4DnhpatnnAMSf1EI01gS-RNzwo3FwK7puSGBYC2Fl7nO5uLFeb2HijG1Osr2E/exec',
+        room: saved.room || 'city1',
+        pendingDeltas: [],
+        remotes: new Map()
+      };
+
+      const $ = (id) => document.getElementById(id);
+      $('inp-gas-url').value = state.gasUrl;
+      $('inp-room').value = state.room;
+      $('inp-name').value = localPlayer.name;
+      $('hud-room').textContent = state.room;
+
+      const container = $('canvas-wrap');
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0b1018);
+      scene.fog = new THREE.FogExp2(0x0b1018, 0.015);
+
+      const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 250);
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      container.appendChild(renderer.domElement);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+      dirLight.position.set(18, 32, 14);
+      scene.add(dirLight);
+      scene.add(new THREE.GridHelper(120, 60, 0x334155, 0x1e293b));
+
+      function makePlayerMesh(colorHex, withGlasses) {
+        const g = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.6, 0.6), new THREE.MeshStandardMaterial({ color: colorHex }));
+        body.position.y = 0.8;
+        g.add(body);
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.7, 0.7), new THREE.MeshStandardMaterial({ color: 0xfde68a }));
+        head.position.y = 2.0;
+        g.add(head);
+        if (withGlasses) {
+          const glasses = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.18, 0.12), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+          glasses.position.set(0, 2.03, 0.36);
+          g.add(glasses);
+        }
+        return g;
+      }
+
+      function disposeObject3D(obj) {
+        obj.traverse((child) => {
+          if (child.geometry) child.geometry.dispose();
+          if (child.material) {
+            const mats = Array.isArray(child.material) ? child.material : [child.material];
+            mats.forEach((m) => {
+              if (m.map) m.map.dispose();
+              m.dispose();
+            });
+          }
+        });
+      }
+
+      const localMesh = makePlayerMesh(0x38bdf8, true);
+      scene.add(localMesh);
+
+      let bc = ('BroadcastChannel' in window) ? new BroadcastChannel('mmorpg_v79_room_' + state.room) : null;
+      function bindBroadcastChannel() {
+        if (bc) { try { bc.close(); } catch (e) {} }
+        bc = ('BroadcastChannel' in window) ? new BroadcastChannel('mmorpg_v79_room_' + state.room) : null;
+        if (!bc) return;
+        bc.onmessage = (ev) => {
+          const msg = ev.data;
+          if (!msg || msg.type !== 'move' || msg.room !== state.room) return;
+          const p = msg.player;
+          if (!p || p.id === localPlayer.id) return;
+          upsertRemotePlayer(p, Date.now());
+        };
+      }
+      bindBroadcastChannel();
+
+      function broadcastLocalMove() {
+        if (!bc) return;
+        bc.postMessage({
+          type: 'move',
+          room: state.room,
+          player: {
+            id: localPlayer.id, name: localPlayer.name,
+            x: localPlayer.x, y: localPlayer.y, z: localPlayer.z, yaw: localPlayer.yaw,
+            vx: localPlayer.vx, vy: localPlayer.vy, vz: localPlayer.vz,
+            mv: localPlayer.mv, jp: localPlayer.jp,
+            weapon: localPlayer.weapon, torch: localPlayer.torch,
+            sunglasses: localPlayer.sunglasses, companionDog: localPlayer.companionDog,
+            ts: Date.now()
+          }
+        });
+      }
+
+      function upsertRemotePlayer(p, serverTs) {
+        if (!p || !p.id || p.id === localPlayer.id) return;
+        let entry = state.remotes.get(p.id);
+        if (!entry) {
+          const mesh = makePlayerMesh(0xf97316, p.sunglasses !== false);
+          mesh.position.set(p.x || 0, p.y || 0, p.z || 0);
+          scene.add(mesh);
+          entry = {
+            mesh,
+            target: {
+              x: p.x || 0, y: p.y || 0, z: p.z || 0, yaw: p.yaw || 0,
+              vx: p.vx || 0, vy: p.vy || 0, vz: p.vz || 0, yawRate: p.yawRate || 0,
+              serverTs: serverTs || Date.now(), localRecvTs: Date.now()
+            },
+            lastSeenMs: Date.now()
+          };
+          state.remotes.set(p.id, entry);
+        } else {
+          entry.target = {
+            x: Number(p.x ?? entry.target.x), y: Number(p.y ?? entry.target.y), z: Number(p.z ?? entry.target.z),
+            yaw: Number(p.yaw ?? entry.target.yaw),
+            vx: Number(p.vx ?? 0), vy: Number(p.vy ?? 0), vz: Number(p.vz ?? 0), yawRate: Number(p.yawRate ?? 0),
+            serverTs: serverTs || Date.now(), localRecvTs: Date.now()
+          };
+          entry.lastSeenMs = Date.now();
+        }
+      }
+
+      function pruneStaleRemotes(maxAgeMs) {
+        const now = Date.now();
+        for (const [id, entry] of state.remotes.entries()) {
+          if (now - entry.lastSeenMs > maxAgeMs) {
+            scene.remove(entry.mesh);
+            disposeObject3D(entry.mesh);
+            state.remotes.delete(id);
+          }
+        }
+      }
+
+      const netSync = new window.FastMovementSyncV79({
+        gasUrl: state.gasUrl,
+        room: state.room,
+        getLocalState: () => ({
+          id: localPlayer.id, name: localPlayer.name,
+          x: localPlayer.x, y: localPlayer.y, z: localPlayer.z, yaw: localPlayer.yaw,
+          mv: localPlayer.mv, jp: localPlayer.jp,
+          weapon: localPlayer.weapon, torch: localPlayer.torch,
+          sunglasses: localPlayer.sunglasses, companionDog: localPlayer.companionDog
+        }),
+        consumePendingDeltas: () => state.pendingDeltas.splice(0, 20),
+        onPlayersUpdate: (players, ts) => {
+          const radius = 85;
+          const maxRemotes = 16;
+          const candidates = [];
+          Object.keys(players || {}).forEach((id) => {
+            if (id === localPlayer.id) return;
+            const p = players[id];
+            const dist = Math.hypot((p.x || 0) - localPlayer.x, (p.z || 0) - localPlayer.z);
+            candidates.push({ id, p, dist });
+          });
+          candidates.sort((a, b) => a.dist - b.dist);
+          let culled = 0;
+          const keptIds = new Set();
+          candidates.forEach((item, idx) => {
+            if (item.dist <= radius && idx < maxRemotes) {
+              upsertRemotePlayer(item.p, ts);
+              keptIds.add(item.id);
+            } else {
+              culled += 1;
+            }
+          });
+          for (const [id, entry] of state.remotes.entries()) {
+            if (!keptIds.has(id)) {
+              scene.remove(entry.mesh);
+              disposeObject3D(entry.mesh);
+              state.remotes.delete(id);
+            }
+          }
+          pruneStaleRemotes(netSync.getRemoteMaxAgeMs());
+          $('hud-remotes').textContent = String(state.remotes.size);
+          $('hud-culled').textContent = culled + ' خارج المدى';
+          $('hud-interval').textContent = netSync.getDynamicIntervalMs() + 'ms';
+        },
+        onDeltasUpdate: (deltas) => {
+          if (Array.isArray(deltas) && deltas.length) {
+            const box = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0x22c55e }));
+            box.position.set((deltas.length % 7) * 2 - 6, 0.5, -4 - (deltas.length % 5) * 2);
+            scene.add(box);
+          }
+        },
+        onStatusChange: (st) => {
+          const dot = $('net-dot'), lbl = $('net-label');
+          if (st.ok) {
+            dot.classList.add('ok');
+            lbl.textContent = `v79 • متصل (${st.remoteCount} لاعب)`;
+          } else {
+            dot.classList.remove('ok');
+            lbl.textContent = `v79 • Backoff ${st.backoffMs || 1000}ms`;
+          }
+        }
+      });
+
+      if (state.gasUrl) netSync.start();
+
+      const keys = Object.create(null);
+      let joyVec = { x: 0, y: 0 }, turnHold = 0;
+
+      window.addEventListener('keydown', (e) => { keys[e.code] = true; if (e.code === 'Space') triggerJump(); });
+      window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+      function triggerJump() {
+        if (localPlayer.y <= getTerrainHeight(localPlayer.x, localPlayer.z) + 0.05) {
+          localPlayer.vy = 7.5; localPlayer.jp = true;
+          netSync.triggerInstantBurst(); broadcastLocalMove();
+        }
+      }
+
+      $('btn-jump').addEventListener('click', triggerJump);
+      $('btn-turn-l').addEventListener('pointerdown', () => { turnHold = 1; });
+      $('btn-turn-r').addEventListener('pointerdown', () => { turnHold = -1; });
+      window.addEventListener('pointerup', () => { turnHold = 0; });
+
+      const joyZone = $('joy-zone'), joyKnob = $('joy-knob');
+      let joyPointerId = null;
+      joyZone.addEventListener('pointerdown', (e) => { joyPointerId = e.pointerId; joyZone.setPointerCapture(e.pointerId); });
+      joyZone.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== joyPointerId) return;
+        const r = joyZone.getBoundingClientRect();
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2, maxR = r.width / 2 - 18;
+        let dx = e.clientX - cx, dy = e.clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+        joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+        joyVec.x = dx / maxR; joyVec.y = dy / maxR;
+      });
+      function resetJoy(e) {
+        if (e && e.pointerId !== joyPointerId) return;
+        joyPointerId = null; joyVec = { x: 0, y: 0 }; joyKnob.style.transform = 'translate(0px, 0px)';
+      }
+      joyZone.addEventListener('pointerup', resetJoy);
+      joyZone.addEventListener('pointercancel', resetJoy);
+
+      
+      const fsBtn = $('btn-fullscreen');
+      if (fsBtn) {
+        fsBtn.addEventListener('click', () => {
+          const el = document.documentElement;
+          if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+            if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+            else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+            fsBtn.textContent = 'إنهاء ملء الشاشة';
+          } else {
+            if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            fsBtn.textContent = 'ملء الشاشة';
+          }
+        });
+      }
+
+      $('btn-toggle-net').addEventListener('click', () => $('net-drawer').classList.toggle('open'));
+      $('btn-burst').addEventListener('click', () => { netSync.triggerInstantBurst(); broadcastLocalMove(); });
+      $('btn-torch').addEventListener('click', () => {
+        localPlayer.torch = !localPlayer.torch;
+        $('btn-torch').textContent = 'شعلة: ' + (localPlayer.torch ? 'تشغيل' : 'إيقاف');
+        netSync.triggerInstantBurst();
+      });
+      $('sel-weapon').addEventListener('change', (e) => { localPlayer.weapon = e.target.value; netSync.triggerInstantBurst(); });
+      $('btn-place-block').addEventListener('click', () => {
+        state.pendingDeltas.push({ by: localPlayer.name, type: 'place', key: `${Math.round(localPlayer.x)},0,${Math.round(localPlayer.z)}`, kind: 'grass' });
+        netSync.syncDeltasNow();
+      });
+      $('btn-save-net').addEventListener('click', () => {
+        state.gasUrl = $('inp-gas-url').value.trim();
+        state.room = ($('inp-room').value.trim() || 'city1').slice(0, 24);
+        localPlayer.name = ($('inp-name').value.trim() || 'Player_v79').slice(0, 24);
+        $('hud-room').textContent = state.room;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ id: localPlayer.id, name: localPlayer.name, gasUrl: state.gasUrl, room: state.room }));
+        bindBroadcastChannel();
+        netSync.stop();
+        netSync.setEndpoint(state.gasUrl, state.room);
+        if (state.gasUrl) netSync.start();
+        $('net-drawer').classList.remove('open');
+      });
+
+      let lastTime = performance.now(), lastBcAt = 0;
+      function animate(now) {
+  
+      /* ===== Optional WebRTC DataChannel P2P Fast Lane (v79) ===== */
+      const rtcState = {
+        enabled: true,
+        peers: new Map(), // peerId -> { pc, dc, open }
+        pollTimer: null
+      };
+
+      function getOpenP2PCount() {
+        let c = 0;
+        rtcState.peers.forEach((p) => { if (p.open) c += 1; });
+        return c;
+      }
+
+      async function sendRtcSignal(toId, signal) {
+        if (!state.gasUrl || !toId) return;
+        try {
+          await fetch(state.gasUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'rtc_signal',
+              room: state.room,
+              from: localPlayer.id,
+              to: toId,
+              signal
+            })
+          });
+        } catch (e) {}
+      }
+
+      function setupPeerConnection(peerId, isInitiator) {
+        if (!rtcState.enabled || !peerId || peerId === localPlayer.id || !('RTCPeerConnection' in window)) return null;
+        let entry = rtcState.peers.get(peerId);
+        if (entry) return entry;
+
+        const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+        entry = { pc, dc: null, open: false };
+        rtcState.peers.set(peerId, entry);
+
+        const bindDc = (dc) => {
+          entry.dc = dc;
+          dc.onopen = () => {
+            entry.open = true;
+            const el = $('hud-p2p');
+            if (el) el.textContent = String(getOpenP2PCount());
+          };
+          dc.onclose = () => {
+            entry.open = false;
+            const el = $('hud-p2p');
+            if (el) el.textContent = String(getOpenP2PCount());
+          };
+          dc.onmessage = (ev) => {
+            try {
+              const p = JSON.parse(ev.data);
+              if (p && p.id && p.id !== localPlayer.id) {
+                upsertRemotePlayer(p, Date.now());
+              }
+            } catch (e) {}
+          };
+        };
+
+        pc.onicecandidate = (ev) => {
+          if (ev.candidate) sendRtcSignal(peerId, { type: 'ice', candidate: ev.candidate });
+        };
+        pc.ondatachannel = (ev) => bindDc(ev.channel);
+
+        if (isInitiator) {
+          bindDc(pc.createDataChannel('pos', { ordered: false, maxRetransmits: 0 }));
+          pc.createOffer().then((offer) => pc.setLocalDescription(offer))
+            .then(() => sendRtcSignal(peerId, { type: 'sdp', sdp: pc.localDescription }))
+            .catch(() => {});
+        }
+        return entry;
+      }
+
+      async function pollRtcSignals() {
+        if (!rtcState.enabled || !state.gasUrl || !('RTCPeerConnection' in window)) return;
+        try {
+          const res = await fetch(state.gasUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'rtc_poll', room: state.room, id: localPlayer.id })
+          });
+          const data = await res.json();
+          if (data && data.ok && Array.isArray(data.signals)) {
+            for (const msg of data.signals) {
+              const from = msg.from;
+              const sig = msg.signal;
+              if (!from || !sig) continue;
+              const entry = setupPeerConnection(from, false);
+              if (!entry) continue;
+              if (sig.type === 'sdp' && sig.sdp) {
+                await entry.pc.setRemoteDescription(new RTCSessionDescription(sig.sdp));
+                if (sig.sdp.type === 'offer') {
+                  const ans = await entry.pc.createAnswer();
+                  await entry.pc.setLocalDescription(ans);
+                  await sendRtcSignal(from, { type: 'sdp', sdp: entry.pc.localDescription });
+                }
+              } else if (sig.type === 'ice' && sig.candidate) {
+                await entry.pc.addIceCandidate(new RTCIceCandidate(sig.candidate));
+              }
+            }
+          }
+        } catch (e) {}
+      }
+
+      function broadcastP2PMove() {
+        if (!rtcState.enabled || !getOpenP2PCount()) return;
+        const payload = JSON.stringify({
+          id: localPlayer.id, name: localPlayer.name,
+          x: Number(localPlayer.x.toFixed(2)), y: Number(localPlayer.y.toFixed(2)), z: Number(localPlayer.z.toFixed(2)),
+          yaw: Number(localPlayer.yaw.toFixed(2)),
+          vx: Number(localPlayer.vx.toFixed(2)), vy: Number(localPlayer.vy.toFixed(2)), vz: Number(localPlayer.vz.toFixed(2)),
+          mv: localPlayer.mv, jp: localPlayer.jp
+        });
+        rtcState.peers.forEach((p) => {
+          if (p.open && p.dc && p.dc.readyState === 'open') {
+            try { p.dc.send(payload); } catch (e) {}
+          }
+        });
+      }
+
+      setInterval(() => {
+        if (!rtcState.enabled || !state.gasUrl) return;
+        pollRtcSignals();
+        state.remotes.forEach((_, peerId) => {
+          if (localPlayer.id < peerId && !rtcState.peers.has(peerId)) {
+            setupPeerConnection(peerId, true);
+          }
+        });
+      }, 3500);
+
+      setInterval(broadcastP2PMove, 90);
+
+      const rtcBtn = $('btn-toggle-rtc');
+      if (rtcBtn) {
+        rtcBtn.addEventListener('click', () => {
+          rtcState.enabled = !rtcState.enabled;
+          rtcBtn.textContent = 'WebRTC P2P: ' + (rtcState.enabled ? 'تلقائي' : 'متوقف');
+          if (!rtcState.enabled) {
+            rtcState.peers.forEach((p) => { try { p.pc.close(); } catch (e) {} });
+            rtcState.peers.clear();
+            const el = $('hud-p2p');
+            if (el) el.textContent = '0';
+          }
+        });
+      }
+
+
+      /* ===== v59_2 World Modules in v79: Terrain Heightmap, Mining/Deltas, Accounts & Friends ===== */
+      function getTerrainHeight(x, z) {
+        const h =
+          Math.sin(x * 0.055) * Math.cos(z * 0.055) * 2.6 +
+          Math.sin((x + z) * 0.025) * 1.4;
+        return Math.max(0, Number(h.toFixed(2)));
+      }
+
+      // Build procedural heightmap terrain mesh (lightweight wireframe/shaded surface)
+      const terrainSize = 120, terrainSegs = 48;
+      const terrainGeo = new THREE.PlaneGeometry(terrainSize, terrainSize, terrainSegs, terrainSegs);
+      terrainGeo.rotateX(-Math.PI / 2);
+      const posAttr = terrainGeo.attributes.position;
+      const colors = new Float32Array(posAttr.count * 3);
+      for (let i = 0; i < posAttr.count; i++) {
+        const vx = posAttr.getX(i);
+        const vz = posAttr.getZ(i);
+        const vy = getTerrainHeight(vx, vz);
+        posAttr.setY(i, vy);
+        const t = Math.min(1, vy / 4.2);
+        colors[i * 3] = 0.12 + t * 0.25;
+        colors[i * 3 + 1] = 0.28 + t * 0.22;
+        colors[i * 3 + 2] = 0.22 + t * 0.18;
+      }
+      terrainGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      terrainGeo.computeVertexNormals();
+      const terrainMat = new THREE.MeshStandardMaterial({
+        vertexColors: true,
+        roughness: 0.92,
+        metalness: 0.05
+      });
+      const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
+      scene.add(terrainMesh);
+
+      // Delta block registry & mining resources
+      const deltaMeshes = new Map();
+      let minedCount = 0;
+      const accState = {
+        username: saved.username || '',
+        displayName: saved.displayName || '',
+        friends: Array.isArray(saved.friends) ? saved.friends : []
+      };
+
+      function updateMineHud() {
+        const el = $('mine-stats');
+        if (el) {
+          el.textContent = `الموارد المجمعة: ${minedCount} • التعديلات المعلقة: ${state.pendingDeltas.length}`;
+        }
+      }
+
+      function applyWorldDelta(d) {
+        if (!d || !d.key) return;
+        const parts = String(d.key).split(',').map(Number);
+        if (parts.length < 3 || parts.some(Number.isNaN)) return;
+        const [gx, gy, gz] = parts;
+        const existing = deltaMeshes.get(d.key);
+        if (existing) {
+          scene.remove(existing);
+          disposeObject3D(existing);
+          deltaMeshes.delete(d.key);
+        }
+        if (d.type === 'mine') {
+          minedCount += 1;
+          updateMineHud();
+          return;
+        }
+        const colorMap = { grass: 0x22c55e, dirt: 0x92400e, stone: 0x64748b, ore: 0x38bdf8 };
+        const block = new THREE.Mesh(
+          new THREE.BoxGeometry(1.4, 1.4, 1.4),
+          new THREE.MeshStandardMaterial({ color: colorMap[d.kind] || 0x22c55e })
+        );
+        block.position.set(gx, gy + 0.7, gz);
+        scene.add(block);
+        deltaMeshes.set(d.key, block);
+      }
+
+      // Hook deltas callback cleanly
+      const prevDeltasCb = netSync.onDeltasUpdate;
+      netSync.onDeltasUpdate = (deltas) => {
+        if (Array.isArray(deltas)) deltas.forEach(applyWorldDelta);
+        if (typeof prevDeltasCb === 'function') prevDeltasCb(deltas);
+      };
+
+      const mineBtn = $('btn-mine');
+      if (mineBtn) {
+        mineBtn.addEventListener('click', () => {
+          const gx = Math.round(localPlayer.x);
+          const gz = Math.round(localPlayer.z);
+          const gy = Math.round(getTerrainHeight(localPlayer.x, localPlayer.z));
+          const key = `${gx},${gy},${gz}`;
+          const isMine = localPlayer.weapon === 'pickaxe';
+          const delta = {
+            by: accState.username || localPlayer.name,
+            type: isMine ? 'mine' : 'place',
+            key,
+            kind: isMine ? 'ore' : 'stone',
+            ts: Date.now()
+          };
+          applyWorldDelta(delta);
+          state.pendingDeltas.push(delta);
+          updateMineHud();
+          netSync.syncDeltasNow();
+        });
+      }
+
+      // Accounts & Friends API helpers (compatible with Code_v67.gs)
+      function renderFriendsList(items) {
+        const box = $('friends-list');
+        if (!box) return;
+        if (!items || !items.length) {
+          box.innerHTML = '<div class="small-note">لا يوجد أصدقاء مضافون بعد.</div>';
+          return;
+        }
+        box.innerHTML = items.map((f) => {
+          const name = typeof f === 'string' ? f : f.username;
+          const online = typeof f === 'object' && f.online;
+          return `<div class="friend-item"><span>${name}</span><span class="${online ? 'pill-ok' : 'pill-off'}">${online ? 'متصل' : 'غير متصل'}</span></div>`;
+        }).join('');
+      }
+
+      async function callAuth(payload) {
+        if (!state.gasUrl) return { ok: false, error: 'رابط GAS غير مضبوط' };
+        const res = await fetch(state.gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        return res.json();
+      }
+
+      async function refreshFriendsStatus() {
+        if (!state.gasUrl || !accState.username) return;
+        try {
+          const url = `${state.gasUrl}?action=friends_status&username=${encodeURIComponent(accState.username)}`;
+          const res = await fetch(url);
+          const data = await res.json();
+          if (data && data.ok) renderFriendsList(data.friends || []);
+        } catch (e) {}
+      }
+
+      function persistAccount() {
+        const prev = (() => {
+          try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) { return {}; }
+        })();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          ...prev,
+          id: localPlayer.id,
+          name: localPlayer.name,
+          gasUrl: state.gasUrl,
+          room: state.room,
+          username: accState.username,
+          displayName: accState.displayName,
+          friends: accState.friends
+        }));
+      }
+
+      $('btn-account').addEventListener('click', () => {
+        $('acc-modal').classList.toggle('open');
+        if (accState.username) refreshFriendsStatus();
+      });
+
+      $('btn-login').addEventListener('click', async () => {
+        const username = $('acc-user').value.trim();
+        const password = $('acc-pass').value;
+        const data = await callAuth({ authAction: 'login', username, password });
+        if (data && data.ok) {
+          accState.username = data.username;
+          accState.displayName = data.displayName || data.username;
+          accState.friends = data.friends || [];
+          localPlayer.name = accState.displayName;
+          $('inp-name').value = localPlayer.name;
+          $('acc-status').textContent = `مسجل: ${accState.displayName}`;
+          persistAccount();
+          renderFriendsList(accState.friends);
+          refreshFriendsStatus();
+        } else {
+          $('acc-status').textContent = (data && data.error) || 'فشل الدخول';
+        }
+      });
+
+      $('btn-register').addEventListener('click', async () => {
+        const username = $('acc-user').value.trim();
+        const password = $('acc-pass').value;
+        const data = await callAuth({ authAction: 'register', username, password });
+        if (data && data.ok) {
+          accState.username = data.username;
+          accState.displayName = data.displayName || data.username;
+          accState.friends = data.friends || [];
+          localPlayer.name = accState.displayName;
+          $('inp-name').value = localPlayer.name;
+          $('acc-status').textContent = `تم الإنشاء: ${accState.displayName}`;
+          persistAccount();
+          renderFriendsList(accState.friends);
+        } else {
+          $('acc-status').textContent = (data && data.error) || 'تعذر التسجيل';
+        }
+      });
+
+      $('btn-add-friend').addEventListener('click', async () => {
+        const friend = $('inp-friend').value.trim();
+        if (!accState.username || !friend) return;
+        const data = await callAuth({ authAction: 'add_friend', username: accState.username, friend });
+        if (data && data.ok) {
+          accState.friends = data.friends || [];
+          $('inp-friend').value = '';
+          persistAccount();
+          refreshFriendsStatus();
+        }
+      });
+
+      $('btn-refresh-friends').addEventListener('click', refreshFriendsStatus);
+
+      if (accState.username) {
+        $('acc-user').value = accState.username;
+        $('acc-status').textContent = `مسجل: ${accState.displayName || accState.username}`;
+        renderFriendsList(accState.friends);
+        refreshFriendsStatus();
+      }
+      updateMineHud();
+
+      requestAnimationFrame(animate);
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        const turnInput = (keys['KeyQ'] ? 1 : 0) - (keys['KeyE'] ? 1 : 0) + turnHold;
+        localPlayer.yaw += turnInput * 2.4 * dt;
+
+        let forward = (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0) - (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0) - joyVec.y;
+        let strafe = (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) - (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0) + joyVec.x;
+        const mag = Math.hypot(forward, strafe);
+        if (mag > 1) { forward /= mag; strafe /= mag; }
+
+        const speed = 7.5, sinY = Math.sin(localPlayer.yaw), cosY = Math.cos(localPlayer.yaw);
+        localPlayer.vx = (sinY * forward + cosY * strafe) * speed;
+        localPlayer.vz = (cosY * forward - sinY * strafe) * speed;
+        localPlayer.vy -= 19.6 * dt;
+        localPlayer.x += localPlayer.vx * dt;
+        localPlayer.z += localPlayer.vz * dt;
+        localPlayer.y += localPlayer.vy * dt;
+
+        const groundY = getTerrainHeight(localPlayer.x, localPlayer.z);
+        if (localPlayer.y <= groundY) { localPlayer.y = groundY; localPlayer.vy = 0; localPlayer.jp = false; }
+        localPlayer.mv = Math.hypot(localPlayer.vx, localPlayer.vz) > 0.25;
+
+        localMesh.position.set(localPlayer.x, localPlayer.y, localPlayer.z);
+        localMesh.rotation.y = localPlayer.yaw;
+
+        const camDist = 9.5;
+        camera.position.set(localPlayer.x - sinY * camDist, localPlayer.y + 5.2, localPlayer.z - cosY * camDist);
+        camera.lookAt(localPlayer.x, localPlayer.y + 1.5, localPlayer.z);
+
+        state.remotes.forEach((entry) => window.applyDeadReckoningV79(entry, dt));
+
+        if (localPlayer.mv && now - lastBcAt > 120) { lastBcAt = now; broadcastLocalMove(); }
+        renderer.render(scene, camera);
+      }
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+
+      // PWA install prompt & Service Worker registration (v79)
+      let deferredInstallPrompt = null;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const btn = $('btn-install-pwa');
+        if (btn) btn.style.display = '';
+      });
+      const installBtn = $('btn-install-pwa');
+      if (installBtn) {
+        installBtn.addEventListener('click', async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice.catch(() => {});
+          deferredInstallPrompt = null;
+          installBtn.style.display = 'none';
+        });
+      }
+      if ('serviceWorker' in navigator && location.protocol === 'https:') {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+
+      // GAS v79 diagnostics & safe fetch wrapper
+      const gasMeta = {
+        endpoint: state.gasUrl,
+        version: 'v79',
+        lastError: '',
+        lastSyncAt: 0
+      };
+      window.MMORPG_V79_META = gasMeta;
+
+
+      /* ===== v79 Silk Road Core: Caravan Jobs + Skill Tree (SP) ===== */
+      const silkState = {
+        job: saved.job || 'trader',
+        level: Number(saved.level || 1),
+        sp: Number(saved.sp || 5),
+        exp: Number(saved.exp || 0),
+        skills: saved.skills || {
+          warrior: 0,
+          rogue: 0,
+          wizard: 0,
+          cleric: 0,
+          mining: 0
+        },
+        activeCaravanId: saved.activeCaravanId || ''
+      };
+
+      const SKILL_META = [
+        { id: 'warrior', label: 'المحارب (Warrior)', desc: 'قوة هجوم ودفاع قريب' },
+        { id: 'rogue', label: 'المتسلل (Rogue)', desc: 'سرعة حركة وكمين قوافل' },
+        { id: 'wizard', label: 'الساحر (Wizard)', desc: 'قوى عنصرية (نار/ثلج/برق)' },
+        { id: 'cleric', label: 'الدعم (Cleric)', desc: 'تعافي وحماية للفريق' },
+        { id: 'mining', label: 'التعدين (Mining)', desc: 'موارد أكثر من كل ضربة' }
+      ];
+
+      function persistSilkState() {
+        const prev = (() => {
+          try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) { return {}; }
+        })();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          ...prev,
+          job: silkState.job,
+          level: silkState.level,
+          sp: silkState.sp,
+          exp: silkState.exp,
+          skills: silkState.skills,
+          activeCaravanId: silkState.activeCaravanId
+        }));
+      }
+
+      function renderSkills() {
+        const badge = $('sp-badge');
+        if (badge) badge.textContent = `SP: ${silkState.sp} • Lv ${silkState.level}`;
+        const box = $('skills-list');
+        if (!box) return;
+        box.innerHTML = SKILL_META.map((sk) => {
+          const val = Number(silkState.skills[sk.id] || 0);
+          return `<div class="skill-row">
+            <div><strong>${sk.label}</strong><div class="small-note">${sk.desc}</div></div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="job-badge">${val}</span>
+              <button class="btn" data-skill="${sk.id}" type="button" ${silkState.sp <= 0 ? 'disabled' : ''}>+1</button>
+            </div>
+          </div>`;
+        }).join('');
+        box.querySelectorAll('button[data-skill]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-skill');
+            if (silkState.sp <= 0) return;
+            silkState.sp -= 1;
+            silkState.skills[id] = Number(silkState.skills[id] || 0) + 1;
+            persistSilkState();
+            renderSkills();
+          });
+        });
+      }
+
+      function gainReward(expGain, spGain) {
+        silkState.exp += expGain;
+        silkState.sp += spGain;
+        const need = silkState.level * 100;
+        if (silkState.exp >= need) {
+          silkState.exp -= need;
+          silkState.level += 1;
+          silkState.sp += 2;
+        }
+        persistSilkState();
+        renderSkills();
+      }
+
+      async function callCaravan(payload) {
+        if (!state.gasUrl) return { ok: false, error: 'رابط GAS غير مضبوط' };
+        const res = await fetch(state.gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        return res.json();
+      }
+
+      function renderCaravans(list) {
+        const box = $('caravans-list');
+        if (!box) return;
+        if (!Array.isArray(list) || !list.length) {
+          box.innerHTML = '<div class="small-note">لا توجد قوافل نشطة حالياً.</div>';
+          return;
+        }
+        box.innerHTML = list.map((c) => {
+          return `<div class="friend-item">
+            <div><strong>${c.owner}</strong> (${c.job}) • ${c.from} → ${c.to}</div>
+            <span class="pill-ok">${c.status}</span>
+          </div>`;
+        }).join('');
+      }
+
+      async function refreshCaravans() {
+        const data = await callCaravan({ action: 'caravan_list', room: state.room });
+        if (data && data.ok) renderCaravans(data.caravans || []);
+      }
+
+      const selJob = $('sel-job');
+      if (selJob) {
+        selJob.value = silkState.job;
+        selJob.addEventListener('change', (e) => {
+          silkState.job = e.target.value;
+          persistSilkState();
+        });
+      }
+
+      const caravanBtn = $('btn-caravan');
+      if (caravanBtn) {
+        caravanBtn.addEventListener('click', () => {
+          $('skills-modal').classList.remove('open');
+          $('caravan-modal').classList.toggle('open');
+          refreshCaravans();
+        });
+      }
+
+      const skillsBtn = $('btn-skills');
+      if (skillsBtn) {
+        skillsBtn.addEventListener('click', () => {
+          $('caravan-modal').classList.remove('open');
+          $('skills-modal').classList.toggle('open');
+          renderSkills();
+        });
+      }
+
+      const startCaravanBtn = $('btn-caravan-start');
+      if (startCaravanBtn) {
+        startCaravanBtn.addEventListener('click', async () => {
+          const toRoom = $('sel-caravan-dest').value;
+          const data = await callCaravan({
+            action: 'caravan_start',
+            room: state.room,
+            toRoom,
+            owner: (typeof accState !== 'undefined' && accState.username) ? accState.username : localPlayer.name,
+            job: silkState.job,
+            value: 100 + Number(silkState.skills.mining || 0) * 20
+          });
+          if (data && data.ok && data.caravan) {
+            silkState.activeCaravanId = data.caravan.id;
+            $('caravan-status-badge').textContent = 'نشطة';
+            $('caravan-info').textContent = `قافلتك (${data.caravan.from} → ${data.caravan.to}) قيد النقل.`;
+            persistSilkState();
+            refreshCaravans();
+          } else {
+            $('caravan-info').textContent = (data && data.error) || 'تعذر بدء القافلة';
+          }
+        });
+      }
+
+      const deliverCaravanBtn = $('btn-caravan-deliver');
+      if (deliverCaravanBtn) {
+        deliverCaravanBtn.addEventListener('click', async () => {
+          if (!silkState.activeCaravanId) {
+            $('caravan-info').textContent = 'لا توجد قافلة نشطة لتسليمها.';
+            return;
+          }
+          const data = await callCaravan({
+            action: 'caravan_deliver',
+            room: state.room,
+            caravanId: silkState.activeCaravanId
+          });
+          if (data && data.ok) {
+            silkState.activeCaravanId = '';
+            $('caravan-status-badge').textContent = 'تم التسليم';
+            $('caravan-info').textContent = 'تم تسليم الشحنة بنجاح وحصلت على +45 EXP و +2 SP.';
+            gainReward(45, 2);
+            refreshCaravans();
+          } else {
+            $('caravan-info').textContent = (data && data.error) || 'تعذر التسليم';
+          }
+        });
+      }
+
+      const refreshCaravanBtn = $('btn-caravan-refresh');
+      if (refreshCaravanBtn) refreshCaravanBtn.addEventListener('click', refreshCaravans);
+
+      // Award small SP/EXP on mining
+      if (mineBtn) {
+        mineBtn.addEventListener('click', () => {
+          gainReward(12, 1);
+        });
+      }
+      renderSkills();
+
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
