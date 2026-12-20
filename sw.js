@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mmorpg-v79-shell';
+const CACHE_NAME = 'mmorpg-v79-shell-2';
 const SHELL_ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (event) => {
@@ -22,6 +22,21 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+
+  const isHtml = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
+  if (isHtml) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy)).catch(() => {});
+          return res;
+        })
+        .catch(() => caches.match('./index.html').then((cached) => cached || caches.match(req)))
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(req).then((cached) => cached || fetch(req))
   );
